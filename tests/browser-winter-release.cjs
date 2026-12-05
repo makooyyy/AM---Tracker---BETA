@@ -24,7 +24,7 @@ async function main() {
   let browser;
   try {
     browser = await chromium.launch({headless:true, executablePath:process.env.BROWSER_EXECUTABLE || undefined});
-    for (const width of [320, 1280]) {
+    for (const width of [320, 390, 1280]) {
       const page = await browser.newPage({viewport:{width,height:844},serviceWorkers:'block'});
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -34,10 +34,15 @@ async function main() {
       await page.locator('[data-winter-entry-close]').click();
       await page.locator('.mt-winter-actions [data-winter-open-today]').waitFor();
       assert.ok(await page.locator('[data-winter-open-today]').evaluate(el => el.getBoundingClientRect().bottom < innerHeight - 80));
+      assert.ok(await page.locator('.mt-winter-event-wallet').isVisible());
+      assert.equal(await page.locator('#winter-calendar [data-advent-day]').count(), 31);
+      assert.equal(await page.locator('#winter-calendar .current').getAttribute('data-advent-day'), '3');
+      assert.equal(await page.locator('.mt-winter-overall .mt-winter-milestone').count(), 4);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const shortcuts = page.getByRole('navigation', {name:'Быстрые переходы'});
       assert.deepEqual(await shortcuts.getByRole('button').allTextContents(), ['Магазин','Задания','История наград','Календарь']);
       assert.ok(await shortcuts.evaluate(el => el.getBoundingClientRect().bottom < document.querySelector('.mt-winter-actions').getBoundingClientRect().top + 1));
-      assert.equal(await shortcuts.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), width === 320 ? 2 : 4);
+      assert.equal(await shortcuts.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length), width < 850 ? 2 : 4);
       for (const [label,target] of [['Магазин','winter-shop'],['Задания','winter-quests'],['История наград','winter-history'],['Календарь','winter-calendar']]) {
         await shortcuts.getByRole('button', {name:label}).click();
         await page.waitForFunction(id => {
@@ -150,7 +155,7 @@ async function main() {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('PASS winter release: catch-up, rewards, preview, goal, finale, conversion and library diary at 320/1280px');
+    console.log('PASS winter release: catch-up, rewards, preview, goal, finale, conversion and library diary at 320/390/1280px');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
