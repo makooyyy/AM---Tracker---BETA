@@ -2,17 +2,17 @@
 
 <img src="icons/icon-192.png" width="96" height="96" alt="Иконка AM Tracker">
 
-# AM • Tracker
+# AM • Tracker BETA
 
 **Твоя библиотека. Твои оценки. Твоя премия.**
 
 Личный дневник чтения манги, манхвы и маньхуа: подробные оценки по критериям, дневник глав, премия месяца, достижения и каталог AniList. Устанавливается как приложение на телефон и работает без интернета.
 
-### [▶ Открыть приложение](https://makooyyy.github.io/AM-Tracker/)
+### [▶ Открыть BETA](https://makooyyy.github.io/AM---Tracker---BETA/)
 
-### [↓ Скачать APK для Android](https://github.com/makooyyy/AM-Tracker/releases/download/android-v1.0.1/AM-Tracker-v1.0.1.apk)
+[Порядок выпуска](docs/BETA.md) · [Основной сайт](https://makooyyy.github.io/AM-Tracker/)
 
-[![Сборка и публикация](https://github.com/makooyyy/AM-Tracker/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/makooyyy/AM-Tracker/actions/workflows/pages/pages-build-deployment)
+[![Сборка и публикация BETA](https://github.com/makooyyy/AM---Tracker---BETA/actions/workflows/beta-pages.yml/badge.svg)](https://github.com/makooyyy/AM---Tracker---BETA/actions/workflows/beta-pages.yml)
 ![PWA](https://img.shields.io/badge/PWA-устанавливается-7b5cff?style=flat-square)
 ![Офлайн](https://img.shields.io/badge/работает-офлайн-3fa56b?style=flat-square)
 ![Без сборки](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JS-без%20сборки-e4ad71?style=flat-square)
@@ -300,4 +300,4 @@ python -m http.server 8000
 
 ---
 
-Нашёл ошибку или придумал улучшение? **[Создай issue](https://github.com/makooyyy/AM-Tracker/issues)** — опиши ситуацию, устройство, браузер и ожидаемый результат.
+Нашёл ошибку или придумал улучшение? **[Создай issue в BETA](https://github.com/makooyyy/AM---Tracker---BETA/issues)** — опиши ситуацию, устройство, браузер и ожидаемый результат.

@@ -1,0 +1,11 @@
+.am-beta-banner {
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f1cf8555;
+  background: #232032;
+  color: #f7e6bf;
+  text-align: center;
+  font: 600 12px/1.5 system-ui, sans-serif;
+}
+
+.am-beta-banner a { color: #e2edff; }
