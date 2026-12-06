@@ -1840,7 +1840,7 @@ html.mt-winter-site .mt-profile-page .mt-hero-nick {font-family:var(--w-type);}
 .mt-detail-body:has([data-detail-section="journal"][aria-pressed="true"]) .mt-winter-title-copy {gap:4px;}
 .mt-detail-body:has([data-detail-section="journal"][aria-pressed="true"]) .mt-winter-title-copy h1 {font-size:clamp(15px,4vw,20px);}
 .mt-detail-body:has([data-detail-section="journal"][aria-pressed="true"]) .mt-winter-title-score strong {font-size:20px;}
-.mt-detail-body:has([data-detail-section="journal"][aria-pressed="true"]) .mt-winter-title-copy [data-winter-journal] {display:none;}
+[data-title-view="journal"] .mt-title-hero-actions {display:none;}
 html.mt-winter-site .mt-settings-page .mt-setting-toggle input {
   appearance:none;position:relative;flex:0 0 42px;width:42px;height:24px;
   border:1px solid var(--w-line);border-radius:999px;background:#0b1724;cursor:pointer;
@@ -2042,3 +2042,65 @@ html.mt-reduce-motion .mt-winter-reward-dialog * {animation:none!important;trans
 }
 
 .mt-winter-reveal-art svg {width:39px;height:39px;color:#ffe4a0;}
+
+
+/* Winter page refinements at narrow mobile widths. */
+html.mt-winter-site .mt-rating-save,html.mt-winter-site .mt-shop-filter>div {background:#131b28;}
+html.mt-winter-site .mt-extras-undo {color:#ebf6ff;background:#17283b;border-color:#7fb8d8a0;}
+.mt-title-design-actions.mt-title-hero-actions {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:7px;}
+.mt-title-hero-actions [data-title-continue] {grid-column:1/-1;width:100%;padding-inline:6px;white-space:nowrap;overflow-wrap:normal;}
+.mt-title-hero-actions [data-title-favorite] {font-size:20px;line-height:1;}
+.mt-title-actions-menu summary {
+  display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:6px 12px;
+  border:1px solid #7fb8d86a;border-radius:11px;color:#e3f3ff;font-weight:800;cursor:pointer;
+}
+.mt-title-actions-menu summary::after {content:"⌄";font-size:15px;}
+.mt-title-actions-menu[open] summary::after {content:"⌃";}
+.mt-winter-event .mt-winter-shortcuts {grid-auto-rows:1fr;align-items:stretch;}
+.mt-winter-event .mt-winter-shortcuts .mt-winter-shortcut:not([data-gift-available]) {
+  border-color:#547e97aa;background:linear-gradient(145deg,#24475d,#101f31 75%);
+}
+.mt-winter-event .mt-winter-shortcuts .mt-winter-shortcut:not([data-gift-available]) .mt-winter-shortcut-icon {
+  color:#d0eeff;background:#2c4860;
+}
+.mt-winter-event .mt-winter-shortcuts .mt-winter-shortcut[data-gift-available] {border-color:#e8c98ab0;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell {min-height:0;padding:2px;box-sizing:border-box;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell.missed {background:#172331;color:#b9c9d8;border-color:#5c758a;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell.missed svg {opacity:.85;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell.current.opened {border-color:#86c9b0;box-shadow:none;color:#c5f3df;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell.current:not(.opened) {animation-duration:4s;}
+.mt-winter-legend {font-size:11px;gap:6px 10px;}
+.mt-winter-legend li::before {display:none;}
+.mt-winter-legend svg {box-sizing:content-box;width:11px;height:11px;padding:2px;border:1px solid currentColor;border-radius:4px;}
+.mt-winter-legend .opened svg {color:#9edfc6;background:#254739;}
+.mt-winter-legend .current svg,.mt-winter-legend .special svg {color:#f2d89e;background:#463a2a;}
+.mt-winter-legend .missed svg {color:#b9c9d8;background:#172331;}
+.mt-winter-legend .future svg {color:#abc5d9;background:#101d2c;}
+.mt-winter-flakes {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+.mt-winter-flakes svg,.mt-winter-history-summary svg,.mt-winter-history-row b svg {width:13px;height:13px;vertical-align:-2px;}
+.mt-winter-history-icon svg,.mt-winter-history-empty svg,.mt-winter-quest summary svg {width:17px;height:17px;}
+.mt-winter-event .mt-winter-shop-item-main :is(p,small),
+.mt-winter-event .mt-winter-shop-status,
+.mt-winter-event .mt-winter-event-wallet strong,
+.mt-winter-event .mt-winter-history-row :is(time,small),
+.mt-winter-event .mt-winter-history-total {font-size:12px;line-height:1.45;}
+.mt-winter-event .mt-winter-hero-compact {display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,24%);gap:10px;align-items:center;}
+.mt-winter-event .mt-winter-snowglobe {display:block;position:relative;inset:auto;width:min(100%,170px);justify-self:center;}
+html.mt-winter-site body .mt-library-controls .mt-sort-btn.active::after {bottom:5px;left:7px;right:7px;border-radius:10px;}
+html.mt-winter-site.mt-large-text .mt-winter-event :is(.mt-winter-legend,.mt-winter-shop-item-main small,.mt-winter-history-row time,.mt-winter-shortcut) {font-size:13px;}
+@media (max-width:600px) {
+  html.mt-winter-site body dialog {backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+  html.mt-winter-site body dialog::backdrop,
+  html.mt-winter-site body :is(.mt-reveal-backdrop,.mt-feature-backdrop,.mt-tabbar-inner,.mt-library-menu-content,.mt-bulk-dock) {
+    backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;
+  }
+}
+@media (max-width:350px) {
+  .mt-winter-masthead .mt-winter-search {display:grid;}
+  .mt-winter-masthead>div {gap:2px;}
+  html.mt-winter-site .mt-library-controls .mt-subrow-actions {flex-wrap:wrap;justify-content:space-between;}
+  html.mt-winter-site .mt-library-controls .mt-sort-group {flex:1 0 100%;max-width:100%;gap:3px;}
+  html.mt-winter-site .mt-library-controls .mt-sort-btn {padding-inline:8px;font-size:10px;}
+  .mt-winter-event .mt-winter-hero-compact {grid-template-columns:minmax(0,1fr) 64px;gap:7px;}
+  .mt-winter-event .mt-winter-hero h2 {font-size:clamp(21px,7vw,25px);}
+}

@@ -24,8 +24,8 @@ async function main() {
   let browser;
   try {
     browser = await chromium.launch({headless:true, executablePath:process.env.BROWSER_EXECUTABLE || undefined});
-    for (const width of [320, 390, 1280]) {
-      const page = await browser.newPage({viewport:{width,height:844},serviceWorkers:'block'});
+    for (const width of [320, 392, 1280]) {
+      const page = await browser.newPage({viewport:{width,height:844},hasTouch:width===320,serviceWorkers:'block'});
       page.setDefaultTimeout(7500);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -41,10 +41,13 @@ async function main() {
       await page.locator('[data-winter-entry-close]').click();
       await page.locator('.mt-winter-actions [data-winter-open-today]').waitFor();
       assert.ok(await page.locator('.mt-winter-event-wallet').isVisible());
+      if (width <= 392) assert.ok(await page.locator('.mt-winter-snowglobe').isVisible());
       const calendar = page.locator('.mt-winter-calendar-preview');
       assert.equal(await calendar.locator('[data-advent-day]').count(), 5);
       assert.equal(await calendar.locator('[aria-current="date"]').getAttribute('data-advent-day'), '3');
       assert.equal(await calendar.locator('[data-advent-day] svg').count(), 5);
+      assert.equal(await calendar.locator('[data-advent-day]').evaluateAll(cells => new Set(cells.map(cell => Math.round(cell.getBoundingClientRect().height))).size),1);
+      assert.equal(await page.locator('[data-winter-jump="winter-calendar"][data-gift-available]').count(),1);
       assert.ok(await calendar.evaluate(el => el.getBoundingClientRect().bottom <= document.querySelector('.mt-winter-daily').getBoundingClientRect().top));
       assert.equal(await page.locator('.mt-winter-path-details').evaluate(el => el.open), false);
       assert.equal(await page.locator('.mt-winter-overall .mt-winter-milestone').count(), 4);
@@ -63,8 +66,15 @@ async function main() {
         }, target, {timeout:3000});
         const back = page.locator('.mt-winter-subhead').getByRole('button',{name:'К началу ивента'});
         await back.click();
-        assert.equal(await page.evaluate(() => document.activeElement.dataset.winterJump), target);
+        await page.waitForFunction(id => document.activeElement.dataset.winterJump === id, target);
       }
+
+      await shortcuts.getByRole('button',{name:'Задания'}).click();
+      await page.goBack();
+      await shortcuts.waitFor();
+      await shortcuts.getByRole('button',{name:'История наград'}).click();
+      await page.locator('[data-tab="journey"]').click();
+      await shortcuts.waitFor();
       await page.locator('.mt-winter-next-quest').click();
       assert.match(await page.evaluate(() => document.activeElement.id), /^winter-quest-/);
       assert.equal(await page.locator('.mt-winter-quests details[open]').count(), 1);
@@ -163,10 +173,15 @@ async function main() {
       const resume=page.locator('.mt-winter-resume [data-library-rate="qa-diary"]');
       await resume.click();
       await page.locator('#chapter-quick-dialog[open]').waitFor();
+
+      assert.equal(await page.locator('#chapter-rating-exact').inputValue(),'');
+      await page.locator('#chapter-rating-exact').fill('8,7');
+      await page.locator('#chapter-rating-exact').press('Tab');
+      assert.equal(await page.locator('#chapter-rating').inputValue(),'8.7');
       await page.locator('#chapter-sheet-close').click();
       await page.waitForFunction(() => document.activeElement?.hasAttribute('data-library-resume'));
       const rate=page.locator('.mt-grid-card [data-library-rate="qa-diary"]');
-      assert.equal(await rate.innerText(),'Оценить главу 12,5');
+      assert.equal(await rate.innerText(),'Черновик');
       assert.match(await rate.locator('..').locator('.mt-cover-meta').innerText(),/Читаю.*Не оценено/s);
       assert.equal(await page.getByText('Сортировка',{exact:true}).isVisible(),true);
       await rate.scrollIntoViewIfNeeded();
@@ -175,6 +190,9 @@ async function main() {
       await rate.click();
       await page.locator('#chapter-quick-dialog[open]').waitFor();
       assert.equal(await page.locator('#chapter-number').inputValue(), '12.5');
+
+      assert.equal(await page.locator('#chapter-rating-exact').inputValue(),'8,7');
+      await page.getByText('Без оценки · только заметка',{exact:true}).click();
       await page.locator('.mt-quick-notes summary').click();
       await page.locator('[data-quick-note="1"]').click();
       await page.locator('#chapter-form button[type="submit"]:not([name])').click();
@@ -183,6 +201,35 @@ async function main() {
       await page.waitForFunction(scroll=>Math.abs(window.scrollY-scroll)<16,beforeSave);
       assert.ok(await rate.evaluate(el=>el===document.activeElement));
       await page.locator('[data-open-id="qa-diary"]').first().click();
+
+      const continued=page.locator('.mt-title-hero-actions [data-title-continue]');
+      assert.equal(await continued.evaluate(button=>getComputedStyle(button).whiteSpace),'nowrap');
+      assert.ok(await continued.evaluate(button=>button.scrollWidth<=button.clientWidth+1));
+      assert.equal(await page.locator('[data-slider-crit][data-unrated]').count(),5);
+      assert.equal(await page.locator('.mt-radar-panel svg').count(),0);
+      assert.ok(await page.locator('[data-detail-panel="info"]').isHidden());
+      await page.locator('[data-detail-section="info"]').click();
+      assert.ok(await page.locator('#notes-textarea').isVisible());
+      await page.locator('[data-detail-section="rating"]').click();
+      if(width===320){
+        const client=await page.context().newCDPSession(page);
+        const first=page.locator('.mt-criterion-touch').first();
+        async function swipe(dx,dy){
+          await first.evaluate(el=>el.scrollIntoView({block:'center'}));
+          const box=await first.boundingBox();
+          const x=box.x+box.width/2,y=box.y+box.height/2;
+          await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+          for(let step=1;step<=5;step++){
+            await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+step*dx/5,y:y+step*dy/5}]});
+          }
+          await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        }
+        for(let gesture=0;gesture<10;gesture++)await swipe(0,gesture%2?54:-54);
+        assert.equal(await page.locator('[data-slider-crit][data-unrated]').count(),5);
+        await swipe(54,0);
+        assert.equal(await page.locator('[data-slider-crit][data-unrated]').count(),4);
+        await client.detach();
+      }
       await page.locator('[data-title-favorite]').click();
       assert.equal(await page.evaluate(()=>e2e.state.manhwas.find(m=>m.id==='qa-diary').favorite),true);
       await page.locator('[data-winter-journal]').click();
@@ -204,18 +251,31 @@ async function main() {
       await page.locator('#back-btn').click();
       await page.locator('.mt-winter-masthead [data-winter-tab="profile"]').click();
       assert.equal(await page.locator('.mt-winter-profile-stats > div').count(),4);
+      await page.evaluate(()=>{e2e.state.totalXp=0;e2e.state.winter.coins=0;e2e.render();});
       await page.locator('#shop-open').click();
       await page.locator('.mt-shop-grid').waitFor();
-      await page.locator('#shop-back').click();
+
+      const unavailable=page.locator('[data-shop-purchase][aria-disabled="true"]').first();
+      assert.ok(await unavailable.isDisabled());
+      assert.match(await unavailable.innerText(),/Не хватает \d+ ◈/);
+      assert.equal(await page.locator('.mt-shop-page select').count(),0);
+      await page.locator('summary[data-current-shop-filter="shopSort"]').click();
+      await page.locator('[data-shop-filter="shopSort"][data-shop-value="price-asc"]').click();
+      assert.equal(await page.evaluate(()=>e2e.state.shopSort),'price-asc');
+      await page.goBack();
       await page.locator('#account-settings-open').click();
       await page.locator('[data-appearance="classic"]').click();
       assert.equal(await page.locator('.mt-winter-masthead').count(),0);
       await page.locator('[data-appearance="winter"]').click();
-      await page.locator('#account-settings-back').click();
+      await page.goBack();
+      await page.locator('#account-settings-open').waitFor();
       await page.locator('[data-tab="awards"]').click();
       await page.locator('[data-awards-view="year"]').first().click();
       await page.locator('.mt-annual-intro').waitFor();
       await page.locator('[data-tab="catalog"]').click();
+
+      await page.locator('.mt-winter-masthead .mt-winter-search').click();
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'catalog-search');
       await page.locator('#catalog-filter-toggle').click();
       assert.ok(await page.locator('#catalog-filter-panel').isVisible());
       await page.locator('[data-catalog-detail="123"]').click();
@@ -234,12 +294,12 @@ async function main() {
       await page.locator('#catalog-back').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v134.*Зимний облик всего сайта/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v135.*Удобнее читать и пользоваться зимой/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('PASS winter release: catch-up, rewards, preview, goal, finale, conversion, library diary and all main screens at 320/390/1280px');
+    console.log('PASS winter release: catch-up, rewards, preview, goal, finale, conversion, library diary and all main screens at 320/392/1280px');
   } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
