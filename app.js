@@ -2540,7 +2540,7 @@
     return (
       '<div class="mt-detail-head">' +
       '<button class="mt-icon-btn on-dark" id="changelog-back-btn" aria-label="Назад">←</button>' +
-      '<div class="mt-detail-title">УВЕДОМЛЕНИЯ</div>' +
+      '<h1 class="mt-detail-title">Уведомления</h1>' +
       "</div>" +
       '<div class="mt-list"><nav class="mt-detail-nav mt-notif-tabs" aria-label="Разделы уведомлений">' + tabs + '</nav>' +
       (tab === "changelog" ? renderChangelogList() : renderNotificationCards()) + "</div>"
@@ -2567,6 +2567,20 @@
     }).join("");
 
     return entries;
+  }
+
+  function renderWinterLibraryLead(){
+    var reading=Features.continueReading(state.manhwas,state.recentOpened)[0];
+    var chapters=0;
+    state.manhwas.forEach(function(m){chapters+=new Set(Features.journal(m.journal).map(function(entry){return entry.chapter;})).size;});
+    var stats='<div class="mt-winter-library-stats">'+[[state.manhwas.length,'Тайтлов'],[chapters,'Глав в дневнике'],[state.winter.streak||0,'Дней серии']].map(function(item){return '<div><strong>'+item[0].toLocaleString('ru-RU')+'</strong><span>'+item[1]+'</span></div>';}).join('')+'</div>';
+    var card='';
+    if(reading){
+      var chapter=Features.readingProgress(reading).chapter, score=ratedScore(reading);
+      var label=chapterDrafts[reading.id]?'Продолжить черновик':'Оценить главу '+suggestChapterNumber(reading,true).toLocaleString('ru-RU',{useGrouping:false});
+      card='<article class="mt-winter-resume"><button class="mt-winter-resume-cover" data-open-id="'+attrEsc(reading.id)+'" aria-label="Открыть '+attrEsc(displayTitle(reading))+'">'+journeyCover(reading)+(score===null?'':'<span class="mt-winter-chip gold">★ '+Math.round(score)+' / 100</span>')+'</button><div class="mt-winter-resume-copy"><span class="mt-section-eyebrow">ПРОДОЛЖИТЬ ЧТЕНИЕ</span><h2>'+escapeHtml(displayTitle(reading))+'</h2><p>'+(chapter?'Прочитано до главы '+chapter:'Чтение начато')+'</p><button type="button" class="mt-primary-btn" data-library-resume data-library-rate="'+attrEsc(reading.id)+'">'+label+' <span aria-hidden="true">→</span></button></div></article>';
+    }
+    return '<div class="mt-winter-page-head"><h1>Библиотека</h1><div class="mt-winter-page-actions"><span class="mt-winter-chip">'+winterIcon('snow')+' '+state.winter.flakes+'</span><button type="button" class="mt-winter-icon-btn" id="season-settings-open" aria-label="Настройки">'+winterIcon('settings')+'</button></div></div><div class="mt-winter-library-lead'+(card?' has-resume':'')+'">'+card+'<div class="mt-winter-library-aside">'+stats+renderWinterWidget()+'</div></div>';
   }
 
   function renderHeader() {
@@ -2620,16 +2634,16 @@
 
     return (
       '<div class="mt-header">' +
-      (halloweenAppearance() ? '' : '<div class="mt-title-row">' +
+      (winterAppearance() ? renderWinterLibraryLead() : halloweenAppearance() ? '' : '<div class="mt-title-row">' +
       '<div class="mt-brand"><img class="mt-brand-mark" src="icons/mark.svg" alt="" /><div><div class="mt-title">AM TRACKER</div><div class="mt-brand-caption">Твой дневник историй</div></div></div>' +
       '<div class="mt-title-actions"><button class="mt-icon-round" id="open-changelog" aria-label="Уведомления и журнал обновлений">' + ICON_BELL +
       (hasUnseen ? '<span class="mt-notify-dot"></span>' : "") + "</button>" +
       '<button class="mt-icon-round" id="season-settings-open" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2-2 1.2-2-.6-2 3.4 1.5 1.4v3.2L2.5 15l2 3.4 2-.6 2 1.2.5 2h6l.5-2 2-1.2 2 .6 2-3.4-1.5-1.4v-3.2L21.5 9l-2-3.4-2 .6-2-1.2L15 3Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>' +
       "</div>") +
-      '<div class="mt-library-intro mt-library-intro-compact">' +
+      (winterAppearance()?'':'<div class="mt-library-intro mt-library-intro-compact">' +
       '<div class="mt-library-stats"><span><strong>' + state.manhwas.length + '</strong> в коллекции</span><span><strong>' +
       state.manhwas.filter(function (m) { return m.status === "reading"; }).length + '</strong> читаю</span><span><strong>' +
-      state.manhwas.filter(function (m) { return ratedScore(m) !== null; }).length + '</strong> оценено</span></div></div></div>' +
+      state.manhwas.filter(function (m) { return ratedScore(m) !== null; }).length + '</strong> оценено</span></div></div></div>') +
 
       '<div class="mt-library-controls">' +
       '<span class="mt-library-sort-label" id="library-sort-label">Сортировка</span>' +
@@ -2676,7 +2690,7 @@
   }
   function renderLibrary() {
     if(libraryUI.compare)return renderTitleComparison();
-    var html = renderHeader() + renderErrorBanner() + renderWinterWidget();
+    var html = renderHeader() + renderErrorBanner() + (winterAppearance()?'':renderWinterWidget());
     var list = sortedManhwas();
     if(libraryUI.collection)list=list.filter(function(m){return (m.collectionIds||[]).includes(libraryUI.collection);});
 
@@ -2716,7 +2730,7 @@
         '<button class="mt-ghost-btn" id="cancel-add-manhwa">Отмена</button>' +
         "</div></div>";
     } else {
-      html += '<div class="mt-collection-heading"><div><h2>Библиотека <span>' + list.length + '</span></h2><p>' +
+      html += '<div class="mt-collection-heading"><div><h2>'+(winterAppearance()?'Коллекция':'Библиотека')+' <span>' + list.length + '</span></h2><p>' +
         (state.searchQuery.trim() || state.filterStatus !== "all" || state.filterGenre !== "all" ? 'По выбранным фильтрам' : 'Каждая история — часть тебя') +
         '</p></div><button class="mt-icon-btn mt-layout-toggle" id="library-layout" aria-label="'+(usability.list?'Показать обложки':'Показать списком')+'" title="'+(usability.list?'Обложки':'Список')+'">'+(usability.list?'▦':'☷')+'</button><button class="mt-add-btn" id="start-add-manhwa"><span aria-hidden="true">+</span> Добавить</button></div>';
     }
@@ -3155,6 +3169,11 @@
     );
   }
 
+  function renderWinterTitleHero(m,status){
+    var score=ratedScore(m), reading=Features.readingProgress(m);
+    return '<section class="mt-winter-title-hero">'+journeyCover(m)+'<div class="mt-winter-title-copy"><span class="mt-section-eyebrow">'+escapeHtml(status.label)+'</span><h1>'+escapeHtml(displayTitle(m))+'</h1><div class="mt-winter-title-score">'+(score===null?'Без оценки':'<strong>'+Math.round(score)+'</strong><span> / 100 · моя оценка</span>')+'</div><p>'+(reading.chapter?'Прочитано до главы '+reading.chapter:'Прогресс чтения пока не отмечен')+'</p><button type="button" class="mt-primary-btn" data-winter-journal>Дневник глав <span aria-hidden="true">→</span></button></div></section>';
+  }
+
   function renderDetail(m) {
     var avg = average(m.criteria);
     var isNew = m.rated === false;
@@ -3178,7 +3197,7 @@
       (state.statusPickerOpen ? renderStatusPicker(m) : "") +
       renderErrorBanner() +
       '<div class="mt-detail-body">' +
-      '<div class="mt-detail-overview">'+journeyCover(m)+'<div><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ</span><strong>'+ (ratedScore(m)===null?'<span class="mt-score-none">Без оценки</span>':Math.round(ratedScore(m))+'<span class="mt-score-of"> / 100</span>')+'</strong>'+(ratedScore(m)===null?'':'<span class="mt-score-phrase">'+scorePhrase(Math.round(ratedScore(m)))+'</span>')+'<small>'+escapeHtml(currentStatus.label)+'</small></div><h1 class="mt-hero-title" aria-hidden="true">'+escapeHtml(displayTitle(m))+'</h1></div>'+
+      (winterAppearance()?renderWinterTitleHero(m,currentStatus):      '<div class="mt-detail-overview">'+journeyCover(m)+'<div><span class="mt-section-eyebrow">ТВОЯ ИСТОРИЯ</span><strong>'+ (ratedScore(m)===null?'<span class="mt-score-none">Без оценки</span>':Math.round(ratedScore(m))+'<span class="mt-score-of"> / 100</span>')+'</strong>'+(ratedScore(m)===null?'':'<span class="mt-score-phrase">'+scorePhrase(Math.round(ratedScore(m)))+'</span>')+'<small>'+escapeHtml(currentStatus.label)+'</small></div><h1 class="mt-hero-title" aria-hidden="true">'+escapeHtml(displayTitle(m))+'</h1></div>') +
       '<nav class="mt-detail-nav" aria-label="Разделы тайтла">'+[['rating','Оценка'],['journal','Дневник']].map(function(x){return '<button data-detail-section="'+x[0]+'" aria-pressed="'+(usability.detailSection===x[0])+'">'+x[1]+'</button>';}).join('')+'</nav><section data-detail-panel="rating">';
 
     var wins = awardsForManhwa(m);
@@ -3532,7 +3551,7 @@
     if(collection)collection.items.forEach(function(id){var item=Features.shopItem(id);style[item.kind]=id;});
     var rarityOrder={common:0,rare:1,epic:2,legendary:3,exclusive:4};
     if(state.shopSort)items.sort(function(a,b){if(state.shopSort==='price-asc')return a.price-b.price;if(state.shopSort==='price-desc')return b.price-a.price;var delta=rarityOrder[a.rarity]-rarityOrder[b.rarity];return (state.shopSort==='rare-first'?-delta:delta)||a.price-b.price;});
-    return '<section class="mt-shop-page"><button id="shop-back" class="mt-ghost-btn">← Профиль</button><header class="mt-shop-heading"><div><span class="mt-section-eyebrow">КОЛЛЕКЦИЯ ТВОЕГО СТИЛЯ</span><h1>Истории меняют нас.<br><em>Выбери свой образ.</em></h1></div><div class="mt-shop-wallet"><small>ТВОИ МОНЕТЫ</small><b>◈ '+balance+'</b></div></header><p class="mt-shop-explain">За каждый полученный XP — 1 монета. Прошлый опыт уже учтён. Покупки не снижают опыт и ранг.</p>'+
+    return '<section class="mt-shop-page"><button id="shop-back" class="mt-ghost-btn">← Профиль</button><header class="mt-shop-heading"><div><span class="mt-section-eyebrow">КОЛЛЕКЦИЯ ТВОЕГО СТИЛЯ</span><h1>'+(winterAppearance()?'Магазин оформления':'Истории меняют нас.<br><em>Выбери свой образ.</em>')+'</h1></div><div class="mt-shop-wallet"><small>ТВОИ МОНЕТЫ</small><b>◈ '+balance+'</b></div></header><p class="mt-shop-explain">За каждый полученный XP — 1 монета. Прошлый опыт уже учтён. Покупки не снижают опыт и ранг.</p>'+
       '<div class="mt-shop-preview'+styleClasses(style)+'"><span class="mt-section-eyebrow">'+(collection?'НАБОР · '+escapeHtml(collection.name):preview?'ПРИМЕРКА · '+escapeHtml(preview.name):'ТВОЁ ОФОРМЛЕНИЕ')+'</span><div class="mt-shop-preview-person"><div class="mt-shop-avatar">'+avatarHtml(state.profile)+'</div><div><strong>'+escapeHtml(displayNick())+'</strong>'+styleBadge(style)+'<p>Твоя следующая история уже рядом.</p></div></div></div>'+
       '<p class="mt-preview-composition">'+[['theme','Тема'],['frame','Рамка'],['badge','Значок']].map(function(pair){var item=Features.shopItem(style[pair[0]]);return pair[1]+': '+escapeHtml(item?item.name:'базовое оформление');}).join(' · ')+'</p><p class="mt-feature-hint">Примерка бесплатна. Покупка добавляет вещь в коллекцию; применение — после сохранения профиля.</p><div class="mt-shop-preview-actions">'+(collection?'<button class="mt-ghost-btn" id="shop-set-clear">Закончить примерку набора</button><span class="mt-feature-hint">Предметы покупаются отдельно. Выбор оформления — в редакторе профиля.</span>':'')+(preview?(ownsStyle(preview.id)?'<button class="mt-primary-btn" id="shop-edit-profile">Оформить профиль →</button>':'<button class="mt-primary-btn" data-shop-buy="'+preview.id+'"'+(balance<preview.price?' disabled':'')+'>'+(balance<preview.price?'Не хватает '+(preview.price-balance)+' ◈':'Купить за '+preview.price+' ◈')+'</button>')+'<button class="mt-ghost-btn" id="shop-preview-clear">Закончить примерку</button>':'')+'</div>'+
       renderCollections()+'<p class="mt-shop-notice" role="status">'+escapeHtml(state.shopNotice||'Примеряй бесплатно. Купленные вещи остаются в коллекции.')+'</p><nav class="mt-shop-filters" aria-label="Категории магазина">'+[['all','Всё'],['theme','Темы'],['frame','Рамки'],['badge','Значки']].map(function(c){return '<button data-shop-category="'+c[0]+'" aria-pressed="'+(state.shopCategory===c[0])+'">'+c[1]+'</button>';}).join('')+'</nav><label class="mt-shop-rarity-filter">Показать<select id="shop-availability" class="mt-input">'+[['all','Все вещи'],['affordable','Хватает монет'],['unowned','Не куплено'],['owned','Моя коллекция']].map(function(o){return '<option value="'+o[0]+'"'+((state.shopAvailability||'all')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label><label class="mt-shop-rarity-filter">Редкость<select id="shop-rarity" class="mt-input"><option value="all">Все редкости</option>'+Object.keys(Features.shopRarities).map(function(r){return '<option value="'+r+'"'+(state.shopRarity===r?' selected':'')+'>'+Features.shopRarities[r]+'</option>';}).join('')+'</select></label><label class="mt-shop-rarity-filter">Порядок<select id="shop-sort" class="mt-input">'+[['','По умолчанию'],['rare-first','Сначала редкие'],['common-first','Сначала обычные'],['price-asc','Сначала дешевле'],['price-desc','Сначала дороже']].map(function(o){return '<option value="'+o[0]+'"'+((state.shopSort||'')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></label><div class="mt-shop-grid">'+(!items.length?'<p class="mt-feature-hint">По этим фильтрам предметов нет. Попробуй другой выбор.</p>':'')+items.map(function(item){var owned=ownsStyle(item.id),equipped=activeStyle()[item.kind]===item.id;return '<article class="mt-shop-item'+(state.shopPreview===item.id?' previewing':'')+'" data-rarity="'+item.rarity+'"><div class="mt-shop-swatch mt-'+item.id+'">'+(item.image?'<img class="mt-shop-art" src="'+item.image+'" alt="" loading="lazy" />':'<span>'+item.icon+'</span>')+'<span class="mt-rarity-tag">'+Features.shopRarities[item.rarity]+'</span></div><div class="mt-shop-item-body"><small>'+({theme:'ТЕМА ПРОФИЛЯ',frame:'РАМКА АВАТАРА',badge:'ЗНАЧОК'})[item.kind]+'</small><h2>'+item.name+'</h2><p>'+item.desc+'</p><b>'+(equipped?'Применено ✓':owned?'В коллекции':item.price+' ◈')+'</b><div class="mt-shop-card-actions"><button class="mt-ghost-btn" data-shop-preview="'+item.id+'">Примерить</button>'+(owned?'<span class="mt-shop-owned">✓ Уже в коллекции</span>':(item.eventOnly||item.exclusive)?'<span class="mt-shop-event-locked">❄ Награда зимнего события</span>':'<button class="mt-primary-btn" data-shop-purchase="'+item.id+'"'+(balance<item.price?' disabled':'')+'>Купить · '+item.price+' ◈</button>')+'</div></div></article>';}).join('')+'</div></section>';
@@ -3690,6 +3709,24 @@
     return '<section class="mt-paper mt-reading-insights"><div class="mt-panel-title">Динамика чтения</div><p class="mt-profile-caption">Уникальные главы из дневника за последние 6 месяцев</p><div class="mt-reading-chart" role="img" aria-label="Количество уникальных записей по главам за последние шесть месяцев">'+bars+'</div><div class="mt-reading-totals"><div><strong>'+totalEntries+'</strong><span>глав в дневнике</span></div><div><strong>'+Object.keys(activeDays).length+'</strong><span>дней с записями за период</span></div></div>'+(totalEntries?'':'<p class="mt-feature-hint">Добавляй записи по главам в карточках тайтлов — здесь появится история активности.</p>')+'</section>';
   }
 
+  function renderWinterProfileStats(){
+    var counts=state.manhwas.reduce(function(total,m){
+      var entries=Features.journal(m.journal);
+      total[0]+=m.status==='done'?1:0;
+      total[1]+=new Set(entries.map(function(entry){return entry.chapter;})).size;
+      total[2]+=entries.filter(function(entry){return !!entry.text;}).length;
+      return total;
+    },[0,0,0]);
+    counts.push(Object.keys(state.unlockedAchievements).filter(function(id){return state.unlockedAchievements[id];}).length);
+    return '<div class="mt-winter-profile-stats">'+['Завершено','Глав в дневнике','Заметок','Наград'].map(function(label,index){
+      return '<div><strong>'+counts[index].toLocaleString('ru-RU')+'</strong><span>'+label+'</span></div>';
+    }).join('')+'</div>';
+  }
+  function renderWinterProfileStyle(){
+    var active=activeStyle(),theme=Features.shopItem(active.theme);
+    return '<section class="mt-shop-preview mt-winter-profile-style'+styleClasses({theme:active.theme})+'"><div><span class="mt-section-eyebrow">ОФОРМЛЕНИЕ ПРОФИЛЯ</span><h2>'+escapeHtml(theme?theme.name:'Базовое оформление')+'</h2></div>'+renderShopEntry()+'</section>';
+  }
+
   function renderProfile() {
     if(state.accountSettings)return renderSettings();
     if(state.shopOpen) return renderShop();
@@ -3700,9 +3737,9 @@
       : null;
 
     var html =
-      '<section class="mt-profile-page"><div class="mt-header"><div class="mt-section-eyebrow">ИСТОРИЯ ТВОИХ ВПЕЧАТЛЕНИЙ</div><h1 class="mt-page-title">Профиль читателя</h1></div>' + renderProfileHero() + renderErrorBanner() + renderWinterStats() +
+      '<section class="mt-profile-page"><div class="mt-header"><div class="mt-section-eyebrow">ИСТОРИЯ ТВОИХ ВПЕЧАТЛЕНИЙ</div><h1 class="mt-page-title">'+(winterAppearance()?'Профиль':'Профиль читателя')+'</h1></div>' + renderProfileHero() + renderErrorBanner() + renderWinterStats() +
       '<div class="mt-list" style="padding-top:16px">' +
-      renderShopEntry() +
+      (winterAppearance()?renderWinterProfileStats()+renderWinterProfileStyle():renderShopEntry()) +
       '<div class="mt-chip-row">' +
       '<div class="mt-chip"><div class="mt-chip-value">' + state.manhwas.length + '</div><div class="mt-chip-label">тайтлов в списке</div></div>' +
       '<div class="mt-chip"><div class="mt-chip-value" style="color:#C9BFA8">' +
@@ -4981,6 +5018,7 @@
     "flame": "M12 2c1 5 5 6 6 10a6 6 0 1 1-12 0c0-2 1-4 3-6 0 3 2 3 2 3s2-2 1-7z",
     "trophy": "M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 13v6m-4 0h8",
     "target": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0zm-4 0a6 6 0 1 1-12 0 6 6 0 0 1 12 0zm-4 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
+    "settings": "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM10 3h4l.7 2.4 2 .9 2.4-.7 2 3.5-1.6 1.8v2.2l1.6 1.8-2 3.5-2.4-.7-2 .9L14 21h-4l-.7-2.4-2-.9-2.4.7-2-3.5 1.6-1.8v-2.2L2.9 9.1l2-3.5 2.4.7 2-.9z",
     "progress": "M4 4v16h16M8 16v-4m4 4V7m4 9v-6",
     "lock": "M6 10h12v10H6zm2 0V7a4 4 0 0 1 8 0v3"
   };
@@ -5001,7 +5039,7 @@
       (next?'<article class="mt-winter-next-card"><div class="mt-winter-card-title"><span class="mt-section-eyebrow">БЛИЖАЙШЕЕ ЗАДАНИЕ</span><span class="mt-winter-chip">'+(index===6?'Финал':'0'+(index+1)+' / 06')+'</span></div><h3><button type="button" class="mt-winter-text-link mt-winter-next-quest" data-winter-jump="winter-quest-'+next.id+'">'+escapeHtml(next.name)+'</button></h3><p>'+escapeHtml(next.text)+'</p><div class="mt-winter-next-progress"><progress value="'+n+'" max="'+next.target+'" aria-label="Прогресс ближайшего задания"></progress><small>'+n+' / '+next.target+'</small></div><div class="mt-winter-card-title"><strong>+'+next.xp+' XP · +'+next.xp+' ◈</strong><button type="button" class="mt-winter-text-link" data-winter-jump="winter-quests">Все задания <span aria-hidden="true">→</span></button></div></article>':'<p class="mt-winter-next-card">Все зимние задания выполнены.</p>')+'</section>';
   }
   function renderWinterHero(date,day,opened){
-    return '<header id="winter-top" tabindex="-1" class="mt-winter-hero mt-winter-hero-compact"><div class="mt-winter-hero-copy"><span class="mt-section-eyebrow">'+date+'</span><h2>Зимняя <em>сказка</em></h2><p>Тридцать одно окно, шесть заданий и одна история, которую вы пишете сами. Каждый день — маленький подарок за чтение.</p><div class="mt-winter-hero-chips"><span class="mt-winter-chip">'+winterIcon('snow')+' '+state.winter.flakes+' снежинок</span>'+(day&&!opened.includes(day)?'<span class="mt-winter-chip gold">'+winterIcon('gift')+' Подарок дня</span>':'')+'</div></div><span class="mt-winter-snowglobe" aria-hidden="true"><img src="assets/shop/winter-mobile-forest.svg" alt=""></span></header>';
+    return '<header'+(state.journeyUI.section==='archive'?' id="winter-top" tabindex="-1"':'')+' class="mt-winter-hero mt-winter-hero-compact"><div class="mt-winter-hero-copy"><span class="mt-section-eyebrow">'+date+'</span><h2>Зимняя <em>сказка</em></h2><p>Тридцать одно окно, шесть заданий и одна история, которую вы пишете сами. Каждый день — маленький подарок за чтение.</p><div class="mt-winter-hero-chips"><span class="mt-winter-chip">'+winterIcon('snow')+' '+state.winter.flakes+' снежинок</span>'+(day&&!opened.includes(day)?'<span class="mt-winter-chip gold">'+winterIcon('gift')+' Подарок дня</span>':'')+'</div></div><span class="mt-winter-snowglobe" aria-hidden="true"><img src="assets/shop/winter-mobile-forest.svg" alt=""></span></header>';
   }
   function renderWinterWallet(){
     return '<div class="mt-winter-event-wallet" aria-label="Баланс события"><div><span class="mt-winter-icon-box">'+winterIcon('snow')+'</span><strong>Снежинки <b>'+state.winter.flakes+'</b></strong></div><div><span class="mt-winter-icon-box">'+winterIcon('coins')+'</span><strong>Монеты <b>'+Features.coinBalance(state.totalXp,state.shop,state.winter.coins)+'</b></strong></div></div>';
@@ -5033,8 +5071,8 @@
       (showShop?renderWinterShop():'')+((finalWindow.active||w.ended)?renderWinterFinalShop(): '<p class="mt-winter-hint">Новогодняя витрина откроется 29 декабря.</p>')+renderWinterHistory()+'<details class="mt-winter-rules"><summary>Правила события</summary><p>Событие проходит с 1 по 31 декабря 2026 года по местному времени. Прогресс рассчитывается по записям дневника, оценкам и завершениям. Каждую ячейку можно открыть один раз; пропущенные дни доступны позже.</p><p>Собранные украшения остаются в коллекции после события. Обычный зимний магазин закрывается в конце декабря. Новогодняя витрина работает с 29 декабря до конца 3 января. Обмен остатка откроется 4 января.</p></details></section>';
   }
 
-  function renderWinterMasthead(){
-    return '<aside class="mt-winter-masthead"><button type="button" data-winter-tab="library" class="mt-winter-wordmark" aria-label="AM Tracker · Библиотека"><span>'+winterIcon('snow')+'</span><strong>AM <small>TRACKER</small></strong></button><div><button type="button" data-winter-tab="catalog" class="mt-winter-search" aria-label="Поиск в каталоге">'+winterNavIcon('M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0zm-2 5 5 5')+'</button><button type="button" id="open-changelog" aria-label="Уведомления и журнал обновлений">'+ICON_BELL+(bellHasBadge()?'<span class="mt-notify-dot"></span>':'')+'</button><button type="button" data-winter-tab="profile" class="mt-winter-avatar" aria-label="Профиль">'+avatarHtml(state.profile)+'</button></div></aside>';
+  function renderWinterMasthead(home){
+    return '<aside class="mt-winter-masthead"'+(home?' id="winter-top" tabindex="-1"':'')+'><button type="button" data-winter-tab="library" class="mt-winter-wordmark" aria-label="AM Tracker · Библиотека"><span>'+winterIcon('snow')+'</span><strong>AM <small>TRACKER</small></strong></button><div><button type="button" data-winter-tab="catalog" class="mt-winter-search" aria-label="Поиск в каталоге">'+winterNavIcon('M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0zm-2 5 5 5')+'</button><button type="button" id="open-changelog" aria-label="Уведомления и журнал обновлений">'+ICON_BELL+(bellHasBadge()?'<span class="mt-notify-dot"></span>':'')+'</button><button type="button" data-winter-tab="profile" class="mt-winter-avatar" aria-label="Профиль">'+avatarHtml(state.profile)+'</button></div></aside>';
   }
 
   function renderJourney() {
@@ -5043,8 +5081,21 @@
     if((ui.section==='halloween'||ui.section==='winter')&&!live)ui.section='archive';
     if(!['achievements','goals','halloween','winter','archive'].includes(ui.section))ui.section='achievements';
     var genres=Array.from(new Set(state.manhwas.filter(function(m){return m.rated;}).flatMap(function(m){return m.genres||[];}))).sort();
-    var winterTab=ui.section==='winter';
-    var html='<div class="mt-journey-page'+(winterTab?' mt-journey-winter':'')+'">'+(winterTab&&!halloweenAppearance()?renderWinterMasthead():'')+(winterTab?'<header class="mt-journey-heading"><h1>Прогресс</h1><span class="mt-winter-chip gold">'+winterIcon('flame')+' '+(state.winter.streak||0)+' дн.</span></header>':'<header class="mt-journey-heading"><div class="mt-journey-orbit" aria-hidden="true">✦</div><span class="mt-section-eyebrow">ТВОЁ ПРОСТРАНСТВО ЧТЕНИЯ</span><h1>Прогресс<span aria-hidden="true"> ✦</span></h1><p>Твои достижения, цели и события.</p></header>')+'<nav class="mt-journey-nav" aria-label="Разделы прогресса">'+[['achievements','01','Достижения'],['goals','02','Цели'],live?[live.id,live.id==='winter'?'❄':'☾','Ивент']:['archive','03','Архив']].map(function(x,i){var on=ui.section===x[0]||(i===2&&(ui.section==='halloween'||ui.section==='winter'||ui.section==='archive'));return '<button data-journey-section="'+x[0]+'" aria-pressed="'+on+'">'+(winterTab?winterIcon(['trophy','target','snow'][i]):'<small>'+x[1]+'</small>')+x[2]+'</button>';}).join('')+'</nav><div class="mt-journey-stage">';
+    var winterTab=ui.section==='winter',seasonSkin=winterAppearance(),winterView=winterTab||seasonSkin;
+    var heading=winterView
+      ? '<header'+(winterTab&&!seasonSkin?' id="winter-top" tabindex="-1"':'')+' class="mt-journey-heading"><h1>Прогресс</h1><span class="mt-winter-chip gold">'+winterIcon('flame')+' '+(state.winter.streak||0)+' дн.</span></header>'
+      : '<header class="mt-journey-heading"><div class="mt-journey-orbit" aria-hidden="true">✦</div><span class="mt-section-eyebrow">ТВОЁ ПРОСТРАНСТВО ЧТЕНИЯ</span><h1>Прогресс<span aria-hidden="true"> ✦</span></h1><p>Твои достижения, цели и события.</p></header>';
+    var eventSymbol=live&&live.id==='winter'?'❄':live?'☾':'◇';
+    var sections=[['achievements','01','Достижения','trophy'],['goals','02','Цели','target'],
+      [live?live.id:'archive',live?eventSymbol:'03',live?'Ивент':'Архив',live&&live.id==='winter'?'snow':'']];
+    var tabs=sections.map(function(item,index){
+      var on=ui.section===item[0]||(index===2&&['halloween','winter','archive'].includes(ui.section));
+      var icon=winterView?(item[3]?winterIcon(item[3]):'<span aria-hidden="true">'+eventSymbol+'</span>'):'<small>'+item[1]+'</small>';
+      return '<button data-journey-section="'+item[0]+'" aria-pressed="'+on+'">'+icon+item[2]+'</button>';
+    }).join('');
+    var masthead=winterTab&&!seasonSkin&&!halloweenAppearance()?renderWinterMasthead():'';
+    var html='<div class="mt-journey-page'+(winterView?' mt-journey-winter':'')+'">'+masthead+heading+
+      '<nav class="mt-journey-nav" aria-label="Разделы прогресса">'+tabs+'</nav><div class="mt-journey-stage">';
     if(ui.section==='achievements')html+=renderAchievementsTab();
     if(ui.section==='halloween')html+=renderHalloween()+(endedEvents().length?'<button class="mt-ghost-btn mt-archive-link" data-journey-section="archive">Архив событий →</button>':'');
     if(ui.section==='winter')html+=renderWinter()+(endedEvents().length?'<button class="mt-ghost-btn mt-archive-link" data-journey-section="archive">Архив событий →</button>':'');
@@ -5522,6 +5573,13 @@
   function attachUsability(selected){
     var app=document.getElementById('app');
     if(selected)selectDetailSection(usability.detailSection);
+    var winterJournal=app.querySelector('[data-winter-journal]');
+    if(winterJournal)winterJournal.addEventListener('click',function(){
+      selectDetailSection('journal');
+      var action=document.getElementById('journal-quick');
+      action.focus({preventScroll:true});
+      action.scrollIntoView({block:'center'});
+    });
     app.querySelectorAll('[data-detail-section]').forEach(function(el){el.onclick=function(){selectDetailSection(el.dataset.detailSection);};});
     app.querySelectorAll('[data-journal-jump]').forEach(function(el){el.addEventListener('click',function(){selectDetailSection('journal');},true);});
     var layout=document.getElementById('library-layout');if(layout)layout.onclick=function(){usability.list=!usability.list;saveUsability();render();};
@@ -5604,7 +5662,9 @@
     var showTabs = !selected && !state.showChangelog;
     var revealManhwa = state.revealManhwaId ? findManhwa(state.revealManhwaId) : null;
     var seasonHeader=showTabs&&halloweenAppearance()?'<aside class="mt-season-header"><button id="season-event-open"><span aria-hidden="true">☾</span><span><small>AM TRACKER · ОСОБЫЙ ОБЛИК</small><strong>Ночь историй</strong></span></button><div class="mt-season-actions"><button class="mt-icon-round" id="open-changelog" aria-label="Уведомления и журнал обновлений">' + ICON_BELL + (bellHasBadge()?'<span class="mt-notify-dot"></span>':'') + '</button><button id="season-settings-open" aria-label="Настройки оформления" title="Изменить оформление"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-.5 2-2 1.2-2-.6-2 3.4 1.5 1.4v3.2L2.5 15l2 3.4 2-.6 2 1.2.5 2h6l.5-2 2-1.2 2 .6 2-3.4-1.5-1.4v-3.2L21.5 9l-2-3.4-2 .6-2-1.2L15 3Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></aside>':'';
-    app.innerHTML = '<div class="mt-shell' + (showTabs ? ' mt-shell-tabs' : ' mt-shell-detail') + '"' + (selected ? ' style="--glow:' + glowColor(selected) + '"' : '') + '><div id="storage-notice"></div>' + seasonHeader + extrasUndoHtml() + body + '<div id="data-status" class="mt-data-status" role="status"></div><div id="update-notice"></div>' + "</div>" + (showTabs ? renderTabbar() : "") +
+    var winterMasthead=showTabs&&winterAppearance()?renderWinterMasthead(state.tab==='journey'&&state.journeyUI.section==='winter'):'';
+    var view=state.showChangelog?'updates':selected?'title':state.tab;
+    app.innerHTML = '<div class="mt-shell' + (showTabs ? ' mt-shell-tabs' : ' mt-shell-detail') + '" data-view="'+view+'"' + (selected ? ' style="--glow:' + glowColor(selected) + '"' : '') + '><div id="storage-notice"></div>' + seasonHeader + winterMasthead + extrasUndoHtml() + body + '<div id="data-status" class="mt-data-status" role="status"></div><div id="update-notice"></div>' + "</div>" + (showTabs ? renderTabbar() : "") +
       (selected?'<dialog id="chapter-quick-dialog" class="mt-chapter-sheet" aria-labelledby="chapter-sheet-title"><header><div><span class="mt-composer-eyebrow">МАЛЕНЬКАЯ ИСТОРИЯ · ТВОЯ ОЦЕНКА</span><h2 id="chapter-sheet-title">Оценить главу</h2></div><button class="mt-ghost-btn" id="chapter-sheet-close" aria-label="Закрыть">×</button></header><div id="chapter-sheet-body"></div></dialog>':'')+
       (revealManhwa ? renderRevealOverlay(revealManhwa) : "") + renderAwardPreview() + renderShareCard() + renderUsabilityDialogs();
     patchStorageNotice();
@@ -5671,7 +5731,7 @@
       var id=button.dataset.libraryRate;
       var offset=button.getBoundingClientRect().top;
       openTitle(id,'journal');
-      libraryChapterOrigin={id:id,offset:offset};
+      libraryChapterOrigin={id:id,offset:offset,fromResume:button.hasAttribute('data-library-resume')};
       openChapterSheet(id,true);
     });});
     var goldenSnowflake=document.getElementById('golden-snowflake');
@@ -6827,7 +6887,8 @@
       render();
       window.scrollTo(0,usability.returnScroll||0);
       if(origin&&state.tab==='library'){
-        var action=document.querySelector('[data-library-rate="'+CSS.escape(origin.id)+'"]');
+        var selector='[data-library-rate="'+CSS.escape(origin.id)+'"]';
+        var action=document.querySelector(selector+(origin.fromResume?'[data-library-resume]':':not([data-library-resume])'))||document.querySelector(selector);
         if(action){
           window.scrollBy(0,action.getBoundingClientRect().top-origin.offset);
           action.focus({preventScroll:true});
