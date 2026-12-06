@@ -2105,3 +2105,40 @@ html.mt-winter-site.mt-large-text .mt-winter-event :is(.mt-winter-legend,.mt-win
   .mt-winter-event .mt-winter-hero-compact {grid-template-columns:minmax(0,1fr) 64px;gap:7px;}
   .mt-winter-event .mt-winter-hero h2 {font-size:clamp(21px,7vw,25px);}
 }
+
+/* The catalog uses the same frosted controls and garland as the event. */
+html.mt-winter-site .mt-catalog-compact {
+  --catalog-surface:#132437;--catalog-edge:#7fb8d867;--catalog-accent:#e8c98a;--catalog-controls-text:#e0f1fc;
+}
+html.mt-winter-site .mt-catalog-page.mt-catalog-compact {padding-block-start:9px;}
+html.mt-winter-site .mt-catalog-compact .mt-catalog-top {
+  margin-bottom:11px;padding-bottom:15px;
+  background:linear-gradient(180deg,#172e43 70%,#172e4300);
+}
+html.mt-winter-site .mt-catalog-compact .mt-catalog-top::after {
+  content:"";pointer-events:none;position:absolute;inset:auto 0 3px;height:9px;
+  background:
+    radial-gradient(circle at 5px 5px,#ffe9b6 0 1px,#e8c98a64 2px,transparent 5px) 0 0 / 48px 9px repeat-x,
+    radial-gradient(circle at 5px 5px,#b6e8ff 0 1px,#7fb8d867 2px,transparent 5px) 24px 0 / 48px 9px repeat-x,
+    radial-gradient(ellipse at 50% 0,transparent 66%,#7fb8d888 70% 75%,transparent 80%) 0 1px / 24px 4px repeat-x;
+}
+html.mt-winter-site .mt-catalog-compact .mt-catalog-tool {
+  background:linear-gradient(145deg,#24435c,#142539 75%);
+  box-shadow:inset 0 1px #e0f4ff20;
+}
+html.mt-winter-site body .mt-catalog-page.mt-catalog-compact .mt-catalog-filter-toggle {
+  background:linear-gradient(130deg,#d9effc,#9cc8df 72%,#e8c98a 160%)!important;
+  color:#14283a!important;border-color:#cfe9f8!important;
+}
+html.mt-winter-site .mt-catalog-compact .mt-catalog-sort-menu button[aria-pressed=true] {color:#ebf8ff;background:#284963;}
+html.mt-winter-site body .mt-catalog-page.mt-catalog-compact .mt-catalog-card {
+  background:transparent!important;box-shadow:none!important;border-radius:12px;
+}
+html.mt-winter-site .mt-catalog-compact .mt-catalog-meta {color:#bfd8ea;}
+html.mt-winter-site .mt-catalog-compact .mt-catalog-meta .mt-catalog-score {color:#a7dfca;}
+html.mt-winter-site .mt-catalog-compact .mt-catalog-card>strong {line-height:1.35;}
+@media(max-width:600px){
+  html.mt-winter-site .mt-catalog-page.mt-catalog-compact .mt-catalog-grid {
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 8px;
+  }
+}

@@ -272,8 +272,6 @@ async function main() {
       await page.locator('[data-tab="awards"]').click();
       await page.locator('[data-awards-view="year"]').first().click();
       await page.locator('.mt-annual-intro').waitFor();
-      await page.locator('[data-tab="catalog"]').click();
-
       await page.locator('.mt-winter-masthead .mt-winter-search').click();
       assert.equal(await page.evaluate(()=>document.activeElement.id),'catalog-search');
       await page.locator('#catalog-filter-toggle').click();
@@ -286,12 +284,14 @@ async function main() {
       assert.equal(await page.evaluate(()=>e2e.state.manhwas.find(m=>m.anilistId===123).status),'reading');
       await page.locator('#catalog-back').click();
       assert.equal(await page.locator('#catalog-sheet').count(),0);
+      await page.locator('#catalog-search-toggle').click();
       await page.locator('#catalog-search-field').selectOption('author');
       await page.locator('#catalog-search').fill('Автор QA');
       await page.locator('#catalog-search-form button[type=submit]').click();
       await page.locator('[data-catalog-detail="123"]').click();
       assert.match(await page.locator('#catalog-detail-title + p').innerText(),/Автор QA/);
       await page.locator('#catalog-back').click();
+      await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
       assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v135.*Удобнее читать и пользоваться зимой/s);
