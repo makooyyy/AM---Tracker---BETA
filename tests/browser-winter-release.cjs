@@ -123,6 +123,9 @@ async function main() {
       });
       await page.locator('[data-tab="library"]').click();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      const controls=page.locator('[data-view="library"] > .mt-library-controls');
+      assert.ok(await controls.isVisible());
+      assert.ok(await controls.locator('.mt-filter-row').evaluate(row=>row.scrollWidth<=row.clientWidth+1));
       await page.locator('[data-sort="title"]').click();
       const resume=page.locator('.mt-winter-resume [data-library-rate="qa-diary"]');
       await resume.click();
