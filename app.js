@@ -5174,7 +5174,8 @@
       return '<button type="button" class="mt-winter-shortcut" data-winter-jump="'+item[0]+'"><span class="mt-winter-shortcut-icon">'+winterNavIcon(item[2])+'</span><span>'+item[1]+'</span>'+arrow+'</button>';
     }).join('')+'</nav>';
   }
-  function renderWinterBack(){
+  function renderWinterBack(showInSubview){
+    if(winterSubview&&!showInSubview)return '';
     return '<button type="button" class="mt-winter-back" data-winter-jump="winter-top"><span aria-hidden="true">↑</span> К началу ивента</button>';
   }
   var WINTER_ICON_PATHS={
@@ -5217,10 +5218,11 @@
   };
   function navigateWinter(target){
     if(target==='winter-top'){
+      var fromSubview=!!winterSubview;
       winterSubview='';
       render();
-      window.scrollTo(0,winterOverviewScroll);
-      var origin=Array.from(document.querySelectorAll('[data-winter-jump]')).find(function(button){return button.dataset.winterJump===winterSubviewOrigin;});
+      window.scrollTo(0,fromSubview?winterOverviewScroll:0);
+      var origin=fromSubview&&Array.from(document.querySelectorAll('[data-winter-jump]')).find(function(button){return button.dataset.winterJump===winterSubviewOrigin;});
       var top=document.getElementById('winter-top');
       if(origin||top)(origin||top).focus({preventScroll:true});
       return;
@@ -5284,7 +5286,7 @@
         'winter-history':function(){return renderWinterHistory()+rules;},
         'winter-calendar':function(){return calendar+rules;}
       };
-      return shell+'<header class="mt-winter-subhead"><h2>'+WINTER_SUBVIEWS[winterSubview]+'</h2></header>'+pages[winterSubview]()+renderWinterDay()+'</section>';
+      return shell+'<header class="mt-winter-subhead">'+renderWinterBack(true)+'<h2>'+WINTER_SUBVIEWS[winterSubview]+'</h2></header>'+pages[winterSubview]()+renderWinterDay()+'</section>';
     }
     return shell+renderWinterHero(date,day,opened)+renderWinterShortcuts(showShop?'winter-shop':'winter-final-shop')+
       renderWinterWallet()+renderWinterActions(day,opened,p,now)+renderWinterConversion()+calendar+

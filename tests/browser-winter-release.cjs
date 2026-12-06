@@ -58,9 +58,7 @@ async function main() {
           const tabs = document.querySelector('.mt-journey-nav').getBoundingClientRect().bottom;
           return document.activeElement === section && top >= Math.max(0, tabs) && top < innerHeight / 2;
         }, target, {timeout:3000});
-        const back = target === 'winter-quests'
-          ? page.locator('#winter-quests + [data-winter-jump="winter-top"]')
-          : page.locator('#'+target).getByRole('button', {name:'К началу ивента'});
+        const back = page.locator('.mt-winter-subhead').getByRole('button',{name:'К началу ивента'});
         await back.click();
         assert.equal(await page.evaluate(() => document.activeElement.dataset.winterJump), target);
       }
@@ -82,7 +80,7 @@ async function main() {
       await page.locator('[data-advent-day="2"]').click();
       assert.equal(await page.locator('#winter-day-claim').count(),0);
       await page.locator('#winter-day-close').click();
-      await page.locator('#winter-calendar [data-winter-jump="winter-top"]').click();
+      await page.locator('.mt-winter-subhead [data-winter-jump="winter-top"]').click();
       await shortcuts.getByRole('button',{name:'Магазин'}).click();
       await page.locator('[data-winter-try="winter-queen-set"]').click();
       assert.match(await page.locator('#winter-shop .mt-winter-balances').innerText(), /Снежинки.*Покупки здесь.*Монеты.*Покупки в магазине профиля/s);
@@ -99,7 +97,7 @@ async function main() {
       await page.locator('[data-journey-section="winter"]').click();
       await shortcuts.getByRole('button',{name:'Магазин'}).click();
       await page.locator('.mt-winter-saving').waitFor();
-      await page.locator('#winter-shop [data-winter-jump="winter-top"]').click();
+      await page.locator('.mt-winter-subhead [data-winter-jump="winter-top"]').click();
       assert.equal(await page.evaluate(() => e2e.state.winter.freezes), 0);
 
       await page.clock.setFixedTime(new Date(2026, 11, 29, 12));
@@ -110,7 +108,7 @@ async function main() {
       await page.locator('#winter-shop [data-winter-jump="winter-final-shop"]').click();
       assert.equal(await page.evaluate(() => document.activeElement.id), 'winter-final-shop');
       assert.equal(await page.locator('#winter-final-shop [data-winter-buy="fireworks"]').isEnabled(), true);
-      await page.locator('#winter-final-shop [data-winter-jump="winter-top"]').click();
+      await page.locator('.mt-winter-subhead [data-winter-jump="winter-top"]').click();
       await page.clock.setFixedTime(new Date(2027, 0, 3, 23, 59));
       await page.evaluate(() => e2e.render());
       await shortcuts.getByRole('button', {name:'Магазин'}).click();
