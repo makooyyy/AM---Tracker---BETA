@@ -1432,7 +1432,7 @@ html body .mt-journey-winter .mt-journey-nav button[aria-pressed=true] {
   box-shadow:0 0 0 6px #b5d8e207,inset 0 0 20px #c1e9fa29;
   background:radial-gradient(circle at 49% 35%,#e0f3ff 0 12%,#a7d0e759 13%,transparent 42%),#182e40;
 }
-.mt-winter-snowglobe img {position:absolute;width:100%;height:62%;bottom:0;object-fit:cover;object-position:center 83%;opacity:.8;}
+.mt-winter-snowglobe img {position:absolute;width:100%;height:62%;bottom:0;object-fit:cover;object-position:center 83%;opacity:.8;mask-image:linear-gradient(transparent,#000 36%);}
 .mt-winter-event .mt-winter-shortcuts {margin:8px 0;gap:8px;}
 .mt-winter-event .mt-winter-shortcut {
   min-height:56px;grid-template-columns:30px minmax(0,1fr) 21px;gap:7px;padding:7px 8px;
@@ -1945,6 +1945,7 @@ html.mt-winter-site [data-title-view="journal"] .mt-detail-title {position:stati
 .mt-winter-event .mt-winter-hero-compact::before {
   content:"";position:absolute;inset:auto -12% -36px 36%;height:68px;z-index:-1;
   background:radial-gradient(ellipse at 30% 0,#e4f7ff2c,transparent 58%),radial-gradient(ellipse at 75% 9%,#b4d9ef28,transparent 64%);
+  mask-image:radial-gradient(ellipse at 63% 90%,#000 25%,transparent 73%);
   pointer-events:none;
 }
 .mt-winter-event .mt-winter-hero-compact::after {
