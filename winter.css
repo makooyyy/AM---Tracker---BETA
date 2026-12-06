@@ -1940,3 +1940,105 @@ html.mt-winter-site [data-title-view="journal"] .mt-detail-title {position:stati
   html.mt-winter-site .mt-month-awards .mt-winner-carousel>* {min-width:0;width:100%;}
   html.mt-winter-site .mt-library-controls .mt-sort-group {flex-wrap:wrap;overflow:visible;}
 }
+
+/* Compact Advent preview, task list and seasonal details. */
+.mt-winter-event .mt-winter-hero-compact::before {
+  content:"";position:absolute;inset:auto -12% -36px 36%;height:68px;z-index:-1;
+  background:radial-gradient(ellipse at 30% 0,#e4f7ff2c,transparent 58%),radial-gradient(ellipse at 75% 9%,#b4d9ef28,transparent 64%);
+  pointer-events:none;
+}
+.mt-winter-event .mt-winter-hero-compact::after {
+  content:"";right:8%;top:-12px;width:42%;height:36px;border-bottom:1px solid #e8c98a63;border-radius:0 0 52% 56%;
+  background:radial-gradient(circle at 16% 62%,#ffe4ac 0 1.5px,#ffe4ac33 2px,transparent 6px),
+    radial-gradient(circle at 34% 83%,#b5e7ff 0 1.5px,#b5e7ff33 2px,transparent 6px),
+    radial-gradient(circle at 53% 96%,#ffe4ac 0 1.5px,#ffe4ac33 2px,transparent 6px),
+    radial-gradient(circle at 73% 80%,#b5e7ff 0 1.5px,#b5e7ff33 2px,transparent 6px),
+    radial-gradient(circle at 91% 61%,#ffe4ac 0 1.5px,#ffe4ac33 2px,transparent 6px);
+  opacity:.88;animation:none;
+}
+.mt-winter-event .mt-winter-shortcut {min-height:59px;font-size:12px;}
+.mt-winter-event .mt-winter-shortcut>span:nth-child(2) {line-height:1.2;overflow-wrap:normal;}
+.mt-winter-event .mt-winter-calendar-preview {
+  margin-top:10px;padding:12px;border-color:#76adc58c;
+  background:radial-gradient(ellipse at 70% 0,#2c516061,transparent 60%),#102031;
+  box-shadow:inset 0 1px #e7f6ff18,0 6px 24px #08111d55;
+}
+.mt-winter-event .mt-winter-calendar-preview .mt-winter-grid {grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:clamp(47px,9vw,66px);}
+.mt-winter-event .mt-winter-calendar-full .mt-winter-grid {grid-auto-flow:row;grid-auto-rows:clamp(44px,7vw,62px);}
+.mt-winter-event .mt-winter-advent .mt-winter-cell {grid-area:auto;gap:3px;border-radius:10px;overflow:visible;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell span {font-size:clamp(14px,3.8vw,20px);}
+.mt-winter-advent .mt-winter-cell svg {width:13px;height:13px;flex-shrink:0;color:inherit;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell::after {display:none;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell.special:not(.opened,.current,.missed) {color:#bfae86;border-color:#bfaa674f;}
+.mt-winter-event .mt-winter-advent .mt-winter-cell.current {
+  z-index:1;border:2px solid #ffe4a0;color:#ffe9ba;background:linear-gradient(155deg,#504229,#222934);
+  box-shadow:0 0 0 1px #ffe4a03e,0 0 10px #eec37255,inset 0 0 10px #f4c66422;
+}
+.mt-winter-event .mt-winter-advent .mt-winter-cell.current.opened {background:linear-gradient(150deg,#35564b,#192c34);color:#eaf1d1;}
+.mt-winter-event .mt-winter-cell.opened {animation:none;}
+.mt-winter-event .mt-winter-cell.current:not(.opened) {animation:mtAdventGlow 3s ease-in-out infinite;}
+.mt-winter-event .mt-winter-cell:active {transform:scale(.94);}
+@media (hover:hover) {
+  .mt-winter-event .mt-winter-advent .mt-winter-cell:hover {border-color:#b9daef;transform:translateY(-2px);}
+  .mt-winter-event .mt-winter-advent .mt-winter-cell.current:hover {border-color:#fff1b7;}
+}
+.mt-winter-calendar-foot {margin-top:4px;}
+.mt-winter-calendar-foot>span {display:flex;align-items:center;gap:4px;}
+.mt-winter-calendar-foot svg {width:13px;height:13px;}
+.mt-winter-calendar-foot .mt-winter-open-calendar {padding:2px 3px;text-align:right;}
+.mt-winter-calendar-help,.mt-winter-path-details {margin-top:4px;}
+.mt-winter-calendar-help summary,.mt-winter-path-details summary {
+  display:list-item;min-height:44px;padding:12px 0;cursor:pointer;color:#d0e7f8;font-size:12px;font-weight:700;
+}
+.mt-winter-calendar-help p,.mt-winter-path-details>p {font-size:12px;color:#acc5d7;line-height:1.5;margin:0 0 6px;}
+.mt-winter-event .mt-winter-daily {margin-top:8px;padding:10px;background:#142437;border-radius:15px;}
+.mt-winter-daily .mt-winter-event-wallet {gap:0;border-bottom:1px solid #7396b13b;}
+.mt-winter-daily .mt-winter-event-wallet>div {padding:5px 8px;min-height:42px;border:0;background:transparent;}
+.mt-winter-daily .mt-winter-event-wallet>div+div {border-left:1px solid #7396b13b;border-radius:0;}
+.mt-winter-event .mt-winter-daily .mt-winter-actions {margin:3px 0 0;gap:0;}
+.mt-winter-event .mt-winter-daily :is(.mt-winter-gift-today,.mt-winter-next-card) {
+  padding:8px 0 0;border:0;border-radius:0;background:none;box-shadow:none;
+}
+.mt-winter-event .mt-winter-daily .mt-winter-next-card {border-top:1px solid #7396b13b;margin-top:8px;}
+.mt-winter-daily .mt-winter-actions .mt-winter-text-link {min-height:35px;}
+.mt-winter-event .mt-winter-overall {background:#132437;box-shadow:none;border-color:#46647d61;}
+.mt-winter-event .mt-winter-path-counts {font-size:12px;margin:6px 0 0;}
+.mt-winter-event .mt-winter-path-details .mt-winter-milestones {margin-top:2px;}
+.mt-winter-event .mt-winter-quests {gap:0;border-block:1px solid #6588a550;background:#132437;border-radius:12px;}
+.mt-winter-event .mt-winter-quests .mt-winter-quest {padding:3px 12px;border:0;border-radius:0;box-shadow:none;background:none;}
+.mt-winter-event .mt-winter-quests .mt-winter-quest+.mt-winter-quest {border-top:1px solid #6588a550;}
+.mt-winter-event .mt-winter-quest summary {
+  display:grid;grid-template-columns:21px minmax(0,1fr) max-content;gap:8px;align-items:center;min-height:48px;cursor:pointer;font-size:13px;
+}
+.mt-winter-quest summary::-webkit-details-marker {display:none;}
+.mt-winter-quest summary b {color:#f0d7a3;font-size:11px;}
+.mt-winter-quest summary b::after {content:" ⌄";color:#adcbe0;}
+.mt-winter-quest[open] summary b::after {content:" ⌃";}
+.mt-winter-event .mt-winter-quest p {min-height:0;margin:0;}
+.mt-winter-event .mt-winter-quest .mt-winter-reward {margin:7px 0 9px;padding-top:7px;}
+.mt-winter-event .mt-winter-quest progress {margin:3px 0 6px;}
+.mt-winter-reward-dialog[open] .mt-winter-reveal-art {animation:mtGiftPop .42s cubic-bezier(.2,.8,.2,1) both;}
+.mt-winter-reward-dialog[open] :is(.mt-winter-reveal-reward,.mt-winter-reveal-special) {animation:mtRewardIn .34s .12s ease-out both;}
+.mt-winter-reward-dialog[open] .mt-winter-reveal-reward:nth-child(2) {animation-delay:.19s;}
+.mt-winter-reward-dialog[open] .mt-winter-reveal-reward:nth-child(3) {animation-delay:.25s;}
+@keyframes mtAdventGlow {
+  50% {box-shadow:0 0 0 2px #ffe4a047,0 0 14px #efc86880,inset 0 0 12px #f4c66438;}
+}
+@keyframes mtGiftPop {0% {transform:scale(.78) rotate(-8deg);opacity:.2;} 65% {transform:scale(1.09) rotate(3deg);} 100% {transform:none;opacity:1;}}
+@keyframes mtRewardIn {from {transform:translateY(7px);opacity:0;} to {transform:none;opacity:1;}}
+html.mt-reduce-motion .mt-winter-reward-dialog * {animation:none!important;transition:none!important;}
+@media (prefers-reduced-motion:reduce) {.mt-winter-reward-dialog * {animation:none!important;transition:none!important;}}
+@media (max-width:520px) {
+  .mt-winter-event .mt-winter-calendar-full .mt-winter-grid {grid-template-columns:repeat(5,minmax(0,1fr));}
+}
+@media (max-width:359px) {
+  .mt-winter-event .mt-winter-shortcut {grid-template-columns:26px minmax(0,1fr);padding-inline:7px;}
+  .mt-winter-event .mt-winter-shortcut>svg {display:none;}
+  .mt-winter-event .mt-winter-shortcut-icon {width:26px;height:26px;}
+}
+@media (min-width:720px) {
+  .mt-winter-daily .mt-winter-actions {column-gap:12px!important;}
+  .mt-winter-event .mt-winter-daily .mt-winter-next-card {border-top:0;margin-top:0;}
+}
+
+.mt-winter-reveal-art svg {width:39px;height:39px;color:#ffe4a0;}
