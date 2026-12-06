@@ -1757,3 +1757,68 @@ html{scroll-padding-top:90px;scroll-padding-bottom:100px;}
   .mt-award-confirm-panel .mt-primary-btn,
   .mt-award-confirm-panel .mt-ghost-btn{grid-row:auto;grid-column:auto;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:42px;padding:10px 8px;white-space:nowrap;writing-mode:horizontal-tb;}
 }
+
+
+/* Accessible editing and status feedback in all appearances. */
+.mt-criterion-track {position:relative;display:grid;align-items:center;min-height:26px;}
+.mt-criterion-track .mt-slider {margin:0;touch-action:pan-y;}
+.mt-criterion-touch {display:none;position:absolute;inset:0;touch-action:pan-y;cursor:ew-resize;}
+@media (any-pointer:coarse) {
+  .mt-criterion-touch {display:block;}
+  .mt-criterion-track .mt-slider {pointer-events:none;}
+}
+.mt-criterion-track .mt-slider[data-unrated] {opacity:.68;}
+.mt-crit-row [data-delete-crit] {min-width:44px;min-height:44px;}
+.mt-rating-empty {margin:4px 0;color:var(--text-muted);font-size:13px;}
+.mt-rating-review {border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 25%,transparent);border-radius:13px;padding:0 12px;}
+.mt-rating-review summary,.mt-goal-help summary {min-height:44px;padding-block:12px;cursor:pointer;font-size:13px;line-height:20px;}
+.mt-rating-review summary small {color:var(--text-muted);margin-inline-start:5px;font-size:.86em;}
+.mt-rating-review textarea {box-sizing:border-box;width:100%;margin-bottom:10px;}
+.mt-rating-review-text {white-space:pre-wrap;overflow-wrap:anywhere;}
+.mt-detail-body .mt-criteria-panel {gap:8px;padding:12px;}
+.mt-criteria-panel .mt-crit-row {gap:0;}
+.mt-criteria-panel .mt-crit-top {min-height:29px;}
+.mt-rating-save {
+  position:sticky;bottom:0;z-index:5;display:grid;gap:7px;
+  padding:8px 10px max(8px,env(safe-area-inset-bottom));border:1px solid #96a9be50;
+  border-radius:14px;background:var(--card,#24202c);box-shadow:0 -4px 18px #09111d36;
+}
+.mt-rating-save .mt-form-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.mt-rating-save button {min-width:0;min-height:44px;white-space:normal;}
+.mt-rating-save .mt-ceremony-hint {margin:0!important;}
+.mt-rating-confirm {align-items:center;min-height:44px;margin:0;padding:5px 8px;cursor:pointer;}
+.mt-rating-confirm input {position:relative;margin:0 8px 0 4px;cursor:pointer;}
+.mt-rating-confirm input::before {content:"";position:absolute;inset:-13px;}
+#rating-confirm-error {margin:0;color:#ffcac5;font-size:13px;}
+#rating-confirm-error:empty {display:none;}
+.mt-extras-undo {
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));
+  width:min(440px,calc(100% - 24px));margin:0;transform:translateX(-50%);z-index:24;box-sizing:border-box;
+  box-shadow:0 8px 28px #080b14aa;
+}
+.mt-shell-tabs .mt-extras-undo {bottom:calc(88px + env(safe-area-inset-bottom));}
+.mt-extras-undo button {min-height:44px;}
+.mt-catalog-loading progress {display:block;width:min(220px,100%);height:7px;margin:0 auto 9px;}
+.mt-catalog-loading p {margin:0;}
+.mt-shop-filter-row {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px;margin-block:10px 16px;}
+.mt-shop-filter {position:relative;min-width:0;}
+.mt-shop-filter summary {display:grid;min-height:54px;padding:7px 12px;border:1px solid #889aad68;border-radius:12px;cursor:pointer;}
+.mt-shop-filter summary span {font-size:12px;color:var(--text-muted);}
+.mt-shop-filter summary strong {font-size:13px;}
+.mt-shop-filter summary strong::after {content:"⌄";margin-inline-start:7px;}
+.mt-shop-filter[open] summary strong::after {content:"⌃";}
+.mt-shop-filter>div {position:absolute;inset:100% 0 auto;z-index:8;background:var(--card,#24202c);display:grid;gap:4px;padding:6px;border:1px solid #889aad68;border-radius:12px;margin-top:3px;}
+.mt-shop-filter button {min-height:44px;text-align:start;}
+.mt-shop-filter button[aria-pressed=true] {outline:1px solid currentColor;outline-offset:-3px;}
+.mt-shop-collections>summary {box-sizing:border-box;width:100%;min-height:44px;cursor:pointer;}
+.mt-shop-page [aria-disabled=true],.mt-winter-shop [aria-disabled=true] {
+  color:#bed0e0!important;background:#202b39!important;border-color:#7591a855!important;
+  opacity:1!important;filter:none!important;transform:none!important;box-shadow:none!important;
+  cursor:default;user-select:none;-webkit-user-select:none;transition:none;
+}
+.mt-appearance-art img {width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit;}
+.mt-settings-entry {min-height:56px;}
+.mt-settings-entry>span:first-child {width:44px;height:44px;flex:none;display:grid;place-items:center;}
+.mt-settings-entry svg {width:22px;height:22px;}
+.mt-tabbar .mt-tab-label {font-size:11px;line-height:1.15;}
+html.mt-large-text .mt-tabbar .mt-tab-label {font-size:12px;}
