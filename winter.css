@@ -1850,3 +1850,10 @@ html.mt-winter-site .mt-settings-page .mt-setting-toggle input::before {
 }
 html.mt-winter-site .mt-settings-page .mt-setting-toggle input:checked {background:#9cd8f0;border-color:#def4ff;}
 html.mt-winter-site .mt-settings-page .mt-setting-toggle input:checked::before {left:21px;background:#173044;}
+
+html.mt-winter-site .mt-library-controls .mt-filter-row {flex-wrap:wrap;overflow:visible;}
+html.mt-winter-site body .mt-catalog-page :is(.mt-catalog-search,.mt-catalog-sort-label) {background:#0d1d2c;}
+html.mt-winter-site body .mt-catalog-page :is(.mt-catalog-search,.mt-catalog-sort-label) .mt-input {
+  background:transparent !important;box-shadow:none;
+}
+html.mt-winter-site .mt-catalog-skeleton :is(span,i) {background:#22384e;}

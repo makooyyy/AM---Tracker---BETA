@@ -2643,7 +2643,7 @@
       (winterAppearance()?'':'<div class="mt-library-intro mt-library-intro-compact">' +
       '<div class="mt-library-stats"><span><strong>' + state.manhwas.length + '</strong> в коллекции</span><span><strong>' +
       state.manhwas.filter(function (m) { return m.status === "reading"; }).length + '</strong> читаю</span><span><strong>' +
-      state.manhwas.filter(function (m) { return ratedScore(m) !== null; }).length + '</strong> оценено</span></div></div></div>') +
+      state.manhwas.filter(function (m) { return ratedScore(m) !== null; }).length + '</strong> оценено</span></div></div>') + '</div>' +
 
       '<div class="mt-library-controls">' +
       '<span class="mt-library-sort-label" id="library-sort-label">Сортировка</span>' +
