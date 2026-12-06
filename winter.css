@@ -1857,3 +1857,86 @@ html.mt-winter-site body .mt-catalog-page :is(.mt-catalog-search,.mt-catalog-sor
   background:transparent !important;box-shadow:none;
 }
 html.mt-winter-site .mt-catalog-skeleton :is(span,i) {background:#22384e;}
+
+/* Interactive winter screens */
+.mt-design-sheet {
+  width:min(100%,560px);max-width:100%;max-height:min(86dvh,760px);margin:auto auto 0;
+  padding:clamp(12px,4vw,22px);padding-bottom:max(16px,env(safe-area-inset-bottom));
+  border:1px solid #6c93b478;border-radius:22px 22px 0 0;background:#101e30;color:#eef8ff;overscroll-behavior:contain;
+}
+.mt-design-sheet::backdrop {background:#080e18bf;backdrop-filter:blur(4px);}
+.mt-design-sheet>header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.mt-design-sheet>header h2 {margin:0;font:800 clamp(18px,5vw,25px)/1.2 Manrope,system-ui,sans-serif;}
+.mt-design-sheet button,.mt-design-sheet select {min-height:44px;}
+.mt-design-sheet .mt-catalog-detail {margin:0;box-shadow:none;}
+.mt-library-search-results {display:grid;gap:6px;margin:12px 0;}
+.mt-library-search-results>button {display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:9px;text-align:start;}
+.mt-library-search-results>button :is(img,.mt-journey-placeholder) {width:30px;height:40px;object-fit:cover;border-radius:5px;}
+.mt-library-search-results>button span {overflow-wrap:anywhere;}
+html.mt-winter-site .mt-shell[data-view="library"]>.mt-list>.mt-library-controls {padding-inline:0;}
+.mt-winter-catalog-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0;}
+.mt-winter-catalog-filters button {min-height:44px;padding:4px;}
+.mt-title-design-actions {display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+.mt-title-design-actions button {min-height:44px;padding:5px 9px;font-size:12px;}
+.mt-title-design-meta {display:flex;flex-wrap:wrap;gap:4px;}
+.mt-title-reading-panel {margin:8px 0 14px;padding:13px;border-radius:17px;}
+.mt-title-reading-panel h2 {margin:4px 0 8px;font:800 17px/1.3 Manrope,system-ui,sans-serif;}
+.mt-title-reading-panel progress {width:100%;height:8px;accent-color:#b6def2;}
+.mt-title-reading-panel details {margin:8px 0;}
+.mt-title-reading-panel summary {min-height:38px;display:list-item;padding:8px 0;cursor:pointer;}
+.mt-title-actions-menu button {margin-right:5px;min-height:44px;padding:6px 9px;}
+html.mt-winter-site [data-title-view="journal"] :is(.mt-detail-status,.mt-title-reading-panel,.mt-detail-nav[aria-label="Разделы тайтла"]) {display:none;}
+html.mt-winter-site [data-title-view="journal"] .mt-detail-title {position:static;width:auto;height:auto;clip:auto;margin:0;}
+.mt-journal-quick-filter {display:flex;align-items:center;gap:8px;padding:10px 0;font-size:12px;}
+.mt-journal-quick-filter input {width:19px;height:19px;accent-color:#b6def2;}
+.mt-chapter-context {margin:0 0 4px;color:#a8c9dd;font-size:12px;}
+.mt-chapter-context progress {display:block;width:100%;margin:7px 0 0;height:6px;accent-color:#b6def2;}
+.mt-winter-subhead h2 {margin:8px 0;font:800 clamp(22px,6vw,34px)/1.16 Manrope,system-ui,sans-serif;}
+.mt-journey-winter-subview .mt-journey-heading {display:none;}
+.mt-journey-winter-subview .mt-journey-nav {position:static;}
+.mt-winter-task-summary {display:grid;gap:5px;padding:12px;margin:8px 0;border:1px solid #6588a566;border-radius:16px;background:#17293d;}
+.mt-winter-task-summary>strong {font-size:23px;}
+.mt-winter-task-summary>p {font-size:12px;color:#bad2e2;}
+.mt-winter-open-calendar {min-height:44px;padding:4px 8px;}
+.mt-winter-day-status {padding:10px;border:1px solid #6c93b466;border-radius:12px;background:#192d42;}
+.mt-winter-event .mt-winter-cell:not(.opened,.current,.missed) {color:#95adc0;}
+.mt-winter-event .mt-winter-cell:not(.opened,.current,.missed,.size-feature) {background:#101d2c;}
+.mt-winter-event .mt-winter-cell:is(.opened,.missed,.current,.size-feature) {cursor:pointer;}
+.mt-profile-direct {display:grid;gap:8px;margin:10px 0;}
+.mt-profile-direct>button {min-height:44px;text-align:left;}
+.mt-profile-decor-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+.mt-profile-decor-links button {min-width:0;min-height:46px;padding:6px 4px;font-size:11px;}
+.mt-profile-season {display:grid;gap:5px;padding:12px;margin:8px 0;border:1px solid #a68e6266;border-radius:16px;background:#18283a;}
+.mt-profile-season strong {color:#efd49a;}
+.mt-profile-season progress {width:100%;height:7px;accent-color:#efd49a;}
+.mt-update-current {margin:12px 0;padding:14px;border:1px solid #92bed867;border-radius:18px;background:#193249;}
+.mt-update-timeline {display:grid;gap:9px;padding-left:9px;border-left:1px solid #6588a577;}
+@media (max-width:600px) {
+  html.mt-winter-site [data-view="library"] .mt-grid:not(.mt-library-list),
+  html.mt-winter-site .mt-catalog-page .mt-catalog-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+  html.mt-winter-site [data-view="library"] .mt-grid:not(.mt-library-list) .mt-grid-card {min-width:0;padding:4px;}
+  html.mt-winter-site :is(.mt-catalog-card,.mt-grid-card) :is(strong,.mt-cover-title) {overflow-wrap:anywhere;font-size:11px;}
+  html.mt-winter-site .mt-catalog-card .mt-catalog-cover-meta {left:3px;right:3px;gap:2px;}
+  html.mt-winter-site .mt-catalog-card .mt-catalog-cover-meta>span {padding:3px;font-size:8px;}
+  .mt-winter-site dialog.mt-chapter-sheet {width:100%;max-width:none;height:var(--app-visible-height,100dvh);max-height:var(--app-visible-height,100dvh);margin:0;border-radius:0;}
+  .mt-design-sheet .mt-catalog-detail {padding:10px;}
+}
+@media (min-width:750px) {
+  .mt-design-sheet {margin:auto;border-radius:22px;}
+}
+
+.mt-winter-library-event {
+  display:grid;grid-template-columns:30px minmax(0,1fr) 18px;align-items:center;gap:8px;
+  min-height:51px;width:100%;padding:7px 10px;border:1px solid #6c93b478;border-radius:13px;
+  background:linear-gradient(145deg,#24435c,#142539);color:#eaf7ff;text-align:left;cursor:pointer;
+}
+.mt-winter-library-event svg {width:18px;height:18px;}
+.mt-winter-library-event small {display:block;margin-top:3px;color:#bfd6e8;font-size:11px;}
+.mt-catalog-search-tools {margin:7px 0;}
+.mt-catalog-search-tools label {display:flex;align-items:center;gap:8px;color:var(--text-muted);font-size:12px;}
+.mt-catalog-search-tools select {width:auto;min-height:44px;margin:0;}
+@media (max-width:600px) {
+  html.mt-winter-site .mt-month-awards .mt-winner-carousel {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible;}
+  html.mt-winter-site .mt-month-awards .mt-winner-carousel>* {min-width:0;width:100%;}
+  html.mt-winter-site .mt-library-controls .mt-sort-group {flex-wrap:wrap;overflow:visible;}
+}
