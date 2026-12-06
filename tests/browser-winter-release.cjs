@@ -40,10 +40,13 @@ async function main() {
       await page.goto('http://127.0.0.1:' + server.address().port);
       await page.locator('[data-winter-entry-close]').click();
       await page.locator('.mt-winter-actions [data-winter-open-today]').waitFor();
-      assert.ok(await page.locator('[data-winter-open-today]').evaluate(el => el.getBoundingClientRect().bottom < innerHeight - 80));
       assert.ok(await page.locator('.mt-winter-event-wallet').isVisible());
-      assert.equal(await page.locator('#winter-calendar [data-advent-day]').count(), 31);
-      assert.equal(await page.locator('#winter-calendar .current').getAttribute('data-advent-day'), '3');
+      const calendar = page.locator('.mt-winter-calendar-preview');
+      assert.equal(await calendar.locator('[data-advent-day]').count(), 5);
+      assert.equal(await calendar.locator('[aria-current="date"]').getAttribute('data-advent-day'), '3');
+      assert.equal(await calendar.locator('[data-advent-day] svg').count(), 5);
+      assert.ok(await calendar.evaluate(el => el.getBoundingClientRect().bottom <= document.querySelector('.mt-winter-daily').getBoundingClientRect().top));
+      assert.equal(await page.locator('.mt-winter-path-details').evaluate(el => el.open), false);
       assert.equal(await page.locator('.mt-winter-overall .mt-winter-milestone').count(), 4);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const shortcuts = page.getByRole('navigation', {name:'Быстрые переходы'});
@@ -64,10 +67,13 @@ async function main() {
       }
       await page.locator('.mt-winter-next-quest').click();
       assert.match(await page.evaluate(() => document.activeElement.id), /^winter-quest-/);
+      assert.equal(await page.locator('.mt-winter-quests details[open]').count(), 1);
       assert.equal(await page.evaluate(() => e2e.state.winter.freezes), 1);
       await page.locator('.mt-winter-back[data-winter-jump="winter-top"]').click();
       await shortcuts.getByRole('button',{name:'Календарь'}).click();
       assert.equal(await page.evaluate(() => document.activeElement.id), 'winter-calendar');
+      assert.equal(await page.locator('#winter-calendar [data-advent-day]').count(),31);
+      assert.equal(await page.locator('.mt-winter-calendar-help').evaluate(el=>el.open),false);
       await page.locator('[data-advent-day="7"]').click();
       assert.equal(await page.locator('#winter-day-claim').count(),0);
       await page.locator('#winter-day-close').click();
@@ -228,7 +234,7 @@ async function main() {
       await page.locator('#catalog-back').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/Зимний дизайн всего приложения/);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v134.*Зимний облик всего сайта/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();
