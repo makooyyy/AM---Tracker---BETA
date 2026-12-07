@@ -1,5 +1,14 @@
 /* AM Tracker · Winter Tale 2026 */
 
+:root {
+  --winter-button-snow:
+    radial-gradient(ellipse 20px 6px at 19% 0,#f6fcffdf 55%,transparent 100%),
+    radial-gradient(ellipse 15px 5px at 77% 0,#f9fdffef 58%,transparent 100%),
+    radial-gradient(ellipse 10px 4px at 88% 0,#f9fdffc4 55%,transparent 100%),
+    radial-gradient(circle 2px at 24% 7px,#fbfdffdf 52%,transparent 100%),
+    radial-gradient(circle 2px at 81% 9px,#fbfdffe0 47%,transparent 100%);
+}
+
 .mt-winter-saving {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:12px;border:1px solid #96c9ea55;border-radius:12px;}
 .mt-winter-saving div {display:grid;gap:4px;}
 .mt-winter-saving progress {grid-row:2;grid-column:1/-1;width:100%;}
@@ -501,7 +510,7 @@ html.mt-winter-site .mt-add-btn{
   border:1px solid rgba(205,235,250,.48);
   border-radius:24px;
   color:#14283a;
-  background:linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);
+  background:var(--winter-button-snow),linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);
   box-shadow:0 7px 22px rgba(105,190,228,.22),inset 0 1px rgba(255,255,255,.75);
   text-shadow:0 1px rgba(255,255,255,.28);
 }
@@ -610,7 +619,7 @@ html.mt-winter-site :is(
 html.mt-winter-site .mt-cta-btn{
   border:1px solid rgba(205,235,250,.48);
   color:#14283a;
-  background:linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);
+  background:var(--winter-button-snow),linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);
   box-shadow:0 7px 22px rgba(105,190,228,.22),inset 0 1px rgba(255,255,255,.75);
 }
 
@@ -812,7 +821,7 @@ html.mt-winter-site body :where(a,input,select,textarea,summary):focus-visible{
 }
 html.mt-winter-site body :where(.mt-primary-btn,.mt-add-btn,[data-primary-action]){
   color:#14283a;border:1px solid rgba(224,243,255,.72);
-  background:linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%);
+  background:var(--winter-button-snow),linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%);
   box-shadow:0 7px 22px rgba(105,190,228,.22),inset 0 1px rgba(255,255,255,.78);
   text-shadow:0 1px rgba(255,255,255,.25);
 }
@@ -1032,7 +1041,7 @@ html.mt-winter-site body .mt-reveal-criteria em{
 html.mt-winter-site body .mt-reveal-footer button{
   color:#14283a !important;
   border:1px solid rgba(224,243,255,.72) !important;
-  background:linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
+  background:var(--winter-button-snow),linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
   box-shadow:0 7px 22px rgba(105,190,228,.22),inset 0 1px rgba(255,255,255,.78) !important;
 }
 
@@ -1161,7 +1170,7 @@ html.mt-winter-site body .mt-profile-studio .mt-primary-btn,
 html.mt-winter-site body .mt-profile-studio #prof-save{
   color:#14283a !important;
   border-color:rgba(224,243,255,.72) !important;
-  background:linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
+  background:var(--winter-button-snow),linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
 }
 html.mt-winter-site body .mt-profile-studio :where(.mt-owned-style,.mt-outfit-card,.mt-style-choice){
   border-color:rgba(151,205,235,.28) !important;
@@ -1203,7 +1212,7 @@ html.mt-winter-site body .mt-achievement-page :where(.mt-achievement-filters,.mt
 html.mt-winter-site body .mt-achievement-page :where(.mt-achievement-filters,.mt-achievement-categories) button[aria-pressed=true]{
   color:#14283a !important;
   border-color:rgba(224,243,255,.72) !important;
-  background:linear-gradient(125deg,#e4f5ff,#a9d9ef 58%,#e8d5a9) !important;
+  background:var(--winter-button-snow),linear-gradient(125deg,#e4f5ff,#a9d9ef 58%,#e8d5a9) !important;
   box-shadow:0 5px 16px rgba(105,190,228,.18) !important;
 }
 html.mt-winter-site body .mt-achievement-page .mt-achievement-track{
@@ -1249,7 +1258,7 @@ html.mt-winter-site body .mt-catalog-page .mt-catalog-filter-toggle{
 html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-search .mt-primary-btn,.mt-catalog-add .mt-primary-btn,#catalog-filters-done){
   color:#14283a !important;
   border-color:rgba(224,243,255,.72) !important;
-  background:linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
+  background:var(--winter-button-snow),linear-gradient(125deg,#e4f5ff 0%,#a9d9ef 54%,#e8d5a9 100%) !important;
   box-shadow:0 7px 20px rgba(105,190,228,.20),inset 0 1px rgba(255,255,255,.72) !important;
 }
 html.mt-winter-site body .mt-catalog-page :where(.mt-catalog-recent button,.mt-catalog-chips button,[data-catalog-clear]){
@@ -1307,7 +1316,7 @@ html.mt-winter-site .mt-month-awards .mt-nominee-card.picked,html.mt-winter-site
 html.mt-winter-site .mt-month-awards .mt-nominee-checkbox,html.mt-winter-site .mt-month-awards .mt-nominee-trophy{border-color:rgba(175,223,246,.32);color:#cfeeff;}
 html.mt-winter-site .mt-month-awards .mt-nominee-card.picked .mt-nominee-checkbox,html.mt-winter-site .mt-month-awards .mt-nominee-card.confirming .mt-nominee-trophy{border-color:#b9e8ff;background:linear-gradient(135deg,#d9f3ff,#8ec9e9);color:#102b40;}
 html.mt-winter-site .mt-award-confirm-panel{border-color:rgba(167,222,247,.38);background:linear-gradient(110deg,rgba(31,83,114,.78),rgba(11,42,66,.92));}
-html.mt-winter-site .mt-award-confirm-panel .mt-primary-btn{border-color:rgba(195,232,250,.5);background:linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);color:#14283a;}
+html.mt-winter-site .mt-award-confirm-panel .mt-primary-btn{border-color:rgba(195,232,250,.5);background:var(--winter-button-snow),linear-gradient(135deg,#d9effa,#9bcfe7 58%,#e7d3a4);color:#14283a;}
 
 /* Advent reward reveal: clear, immediate feedback after a gift is claimed. */
 .mt-winter-reward-dialog{width:min(440px,calc(100% - 28px));max-width:440px;max-height:min(86vh,720px);overflow:auto;padding:clamp(22px,5vw,32px);border:1px solid rgba(167,220,246,.38);border-radius:22px;background:radial-gradient(ellipse at 50% 0,rgba(93,169,210,.24),transparent 58%),linear-gradient(155deg,#102f49,#081d31 78%);color:#eaf7ff;text-align:center;box-shadow:0 24px 90px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.09);}
@@ -1326,7 +1335,7 @@ html.mt-winter-site .mt-award-confirm-panel .mt-primary-btn{border-color:rgba(19
 .mt-winter-reveal-special>span{font-size:25px;}
 .mt-winter-reveal-special strong{color:#f3e5c4;font-size:12px;line-height:1.45;overflow-wrap:anywhere;}
 .mt-winter-reveal-note{margin:10px 0 15px;color:#a9c7dc;font-size:10px;line-height:1.5;}
-.mt-winter-reward-dialog [data-winter-reward-close]{width:100%;margin-top:8px;border-color:rgba(190,229,249,.42);background:linear-gradient(135deg,#d9f1fc,#9acde6 58%,#e7d6ad);color:#10283b;}
+.mt-winter-reward-dialog [data-winter-reward-close]{width:100%;margin-top:8px;border-color:rgba(190,229,249,.42);background:var(--winter-button-snow),linear-gradient(135deg,#d9f1fc,#9acde6 58%,#e7d6ad);color:#10283b;}
 @media(max-width:380px){.mt-winter-reward-dialog{padding:21px 17px;border-radius:18px;}.mt-winter-reveal-grid{grid-template-columns:1fr 1fr;}.mt-winter-reveal-reward{gap:7px;padding:9px;}.mt-winter-reveal-reward strong{font-size:11px;}}
 
 
@@ -2120,7 +2129,7 @@ html.mt-winter-site .mt-catalog-compact .mt-catalog-tool {
   box-shadow:inset 0 1px #e0f4ff20;
 }
 html.mt-winter-site body .mt-catalog-page.mt-catalog-compact .mt-catalog-filter-toggle {
-  background:linear-gradient(130deg,#d9effc,#9cc8df 72%,#e8c98a 160%)!important;
+  background:var(--winter-button-snow),linear-gradient(130deg,#d9effc,#9cc8df 72%,#e8c98a 160%)!important;
   color:#14283a!important;border-color:#cfe9f8!important;
 }
 html.mt-winter-site .mt-catalog-compact .mt-catalog-sort-menu button[aria-pressed=true] {color:#ebf8ff;background:#284963;}
@@ -2433,3 +2442,15 @@ html.mt-winter-site body .mt-title-criteria-edit input.mt-slider[type="range"] {
 .mt-title-criteria-edit input.mt-slider[data-unrated]::-webkit-slider-thumb {background:#9fc6dd;box-shadow:0 0 0 1px #9fc6dd;}
 .mt-title-criteria-edit input.mt-slider[data-unrated]::-moz-range-thumb {background:#9fc6dd;box-shadow:0 0 0 1px #9fc6dd;}
 html.mt-large-text .mt-title-criteria-edit .mt-crit-name {font-size:15px;}
+
+html.mt-winter-site .mt-rating-review {
+  border-color:#81afc95c;
+  background:linear-gradient(150deg,#1d364c,#12253a 85%);
+}
+html.mt-winter-site .mt-emotion-content .mt-emotion-star {
+  color:#e4f4ff;border:1px solid #81afc966;border-radius:11px;
+  background:linear-gradient(145deg,#294b65,#19324a);
+}
+html.mt-winter-site .mt-emotion-content .mt-emotion-star:is(:hover,:focus-visible,:active) {
+  color:#ffe1a3;border-color:#e8c98a;box-shadow:0 0 12px #e8c98a35;
+}
