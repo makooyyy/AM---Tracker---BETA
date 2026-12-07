@@ -4023,12 +4023,20 @@
   function renderProfileWinterLinks(){
     var active=activeStyle(),index=rankIndexForXp(state.totalXp),next=RANKS[index+1];
     var series=state.winter.streak||0,previous=RANKS[index];
-    var collection=[['theme','Темы'],['frame','Рамки'],['badge','Значки']].map(function(pair){
+    var collection=[['theme','Темы','theme'],['frame','Рамки','frame'],['badge','Значки','star']].map(function(pair){
       var count=Features.shopItems.filter(function(item){return item.kind===pair[0]&&ownsStyle(item.id);}).length;
-      return '<button type="button" class="mt-ghost-btn" data-profile-shop="'+pair[0]+'">'+pair[1]+' · '+count+(active[pair[0]]?' ✓':'')+'</button>';
+      return '<button type="button" class="mt-ghost-btn mt-profile-collection-link" data-profile-shop="'+pair[0]+'">'+
+        '<span class="mt-profile-link-icon">'+winterIcon(pair[2])+'</span><span class="mt-profile-link-title">'+pair[1]+
+        ' <b class="mt-profile-link-count">'+count.toLocaleString('ru-RU')+'</b></span>'+
+        (active[pair[0]]?'<span class="mt-profile-link-active">'+winterIcon('check')+'<span class="mt-sr-only">Применено</span></span>':'')+'</button>';
+    }).join('');
+    var links=[['data-profile-shop="owned"','gift','Мои украшения'],['data-open-updates','book','Журнал обновлений'],
+      ['data-profile-achievements','trophy','Достижения']].map(function(link){
+      return '<button type="button" class="mt-ghost-btn mt-profile-direct-link" '+link[0]+'><span class="mt-profile-link-icon">'+
+        winterIcon(link[1])+'</span><span>'+link[2]+'</span><span class="mt-profile-link-arrow">'+winterNavIcon('m9 6 6 6-6 6')+'</span></button>';
     }).join('');
     return '<section class="mt-profile-season"><span class="mt-section-eyebrow">ЗИМНЯЯ СЕРИЯ</span><strong>'+series+' дн. подряд</strong></section>'+
-      '<div class="mt-profile-decor-links">'+collection+'</div><div class="mt-profile-direct"><button type="button" class="mt-ghost-btn" data-profile-shop="owned">Мои украшения →</button><button type="button" class="mt-ghost-btn" data-open-updates>Журнал обновлений →</button><button type="button" class="mt-ghost-btn" data-profile-achievements>Достижения →</button></div>'+
+      '<div class="mt-profile-decor-links">'+collection+'</div><div class="mt-profile-direct">'+links+'</div>'+
       (next?'<section class="mt-profile-season"><span class="mt-section-eyebrow">СЛЕДУЮЩИЙ РАНГ</span><strong>'+escapeHtml(next.name)+'</strong><progress value="'+Math.max(0,state.totalXp-previous.minXp)+'" max="'+(next.minXp-previous.minXp)+'" aria-label="Прогресс до следующего ранга"></progress><p>'+state.totalXp+' / '+next.minXp+' XP</p></section>':'');
   }
   function renderWinterProfileStyle(){
@@ -5328,7 +5336,9 @@
     "book": "M3 5h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5v14h-5a4 4 0 0 0-4 2 4 4 0 0 0-4-2H3zm9 4v12",
     "star": "m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z",
     "swap": "M4 8h16l-4-4m4 12H4l4 4",
-    "bag": "M5 8h14l1 13H4L5 8Zm4 2V6a3 3 0 1 1 6 0v4"
+    "bag": "M5 8h14l1 13H4L5 8Zm4 2V6a3 3 0 1 1 6 0v4",
+    "theme": "M12 3a9 9 0 1 0 0 18h1.5a1.5 1.5 0 0 0 0-3 1.5 1.5 0 0 1 0-3H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8zM7 11h.01M10 7h.01M15 7h.01M18 10h.01",
+    "frame": "M4 4h16v16H4zm4 4h8v8H8z"
   };
   function winterIcon(name){return winterNavIcon(WINTER_ICON_PATHS[name]);}
   function winterFlakes(amount){return '<span class="mt-winter-flakes">'+amount+winterIcon('snow')+'<span class="mt-sr-only"> снежинок</span></span>';}
@@ -6297,10 +6307,7 @@
     var motionAllowed=uiSettings.eventEffects!==false&&!uiSettings.reduceMotion&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     document.documentElement.classList.toggle('mt-winter-active',!!active);
     var layer=document.getElementById('mt-winter-snow');
-    var winterView=!state.selectedId&&!state.showChangelog&&!state.accountSettings&&
-      ((state.tab==='journey'&&(state.journeyUI.section==='winter'||state.journeyUI.archiveEvent==='winter'))||
-       (state.tab==='profile'&&!state.shopOpen&&!state.profileEdit));
-    if(!winterSkin||!motionAllowed||!winterView){if(layer)layer.remove();return;}
+    if(!winterSkin||!motionAllowed){if(layer)layer.remove();return;}
     if(layer)return;
     layer=document.createElement('div');layer.id='mt-winter-snow';layer.setAttribute('aria-hidden','true');
     var count=window.innerWidth<=600?12:20;
