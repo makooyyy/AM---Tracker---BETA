@@ -1144,6 +1144,16 @@
     };
   }
 
+  function addMissingCriteria(criteria){
+    DEFAULT_CRITERIA.forEach(function(name){
+      if(!criteria.some(function(c){return c.name===name;}))criteria.push({id:uid(),name:name,score:null});
+    });
+  }
+
+  function canRemoveCriterion(criteria,criterion){
+    return !!criterion&&criteria.length>1&&!DEFAULT_CRITERIA.includes(criterion.name);
+  }
+
   function findManhwa(id) {
     for (var i = 0; i < state.manhwas.length; i++) if (state.manhwas[i].id === id) return state.manhwas[i];
     return null;
@@ -1172,6 +1182,7 @@
       value: JSON.parse(JSON.stringify(m)),
       snapshot: { ts: ratingTs(m), avg: average(m.criteria), criteria: JSON.parse(JSON.stringify(m.criteria)), notes: m.ratingReview || m.notes || "", reason: m.ratingReason || "" }
     };
+    addMissingCriteria(state.ratingDrafts[id].value.criteria);
     state.ratingDrafts[id].value.ratingReason = "";
     saveRatingDrafts();
   }
@@ -1186,8 +1197,11 @@
       Object.keys(drafts).forEach(function (id) {
         var d = drafts[id], m = findManhwa(id);
         if (!m || !isPlainObject(d) || d.base !== ratingFingerprint(m) || !isPlainObject(d.snapshot)) return;
-        var value = sanitizeImportedManhwa(d.value, {});
-        if (value) state.ratingDrafts[id] = { base: d.base, value: value, snapshot: d.snapshot };
+        var value = sanitizeImportedManhwa(d.value, {}, true);
+        if (value) {
+          addMissingCriteria(value.criteria);
+          state.ratingDrafts[id] = { base: d.base, value: value, snapshot: d.snapshot };
+        }
       });
     });
   }
@@ -1405,7 +1419,7 @@
   // usable at all (not an object / no title). Unknown fields are kept as-is;
   // only the fields the UI relies on are forced into a safe shape, so a
   // hand-edited or damaged backup can't crash render().
-  function sanitizeImportedManhwa(raw, usedIds) {
+  function sanitizeImportedManhwa(raw, usedIds, isDraft) {
     if (!isPlainObject(raw)) return null;
     if (typeof raw.title !== "string" || raw.title.trim() === "") return null;
 
@@ -1455,14 +1469,15 @@
         var cid = (typeof c.id === "string" || typeof c.id === "number") ? String(c.id) : "";
         if (!cid || seen[cid]) cid = uid();
         seen[cid] = true;
-        return { id: cid, name: c.name, score: m.rated === false && (c.score == null || (legacyUnrated && c.score === 5)) ? null : Math.min(10, Math.max(1, finiteOr(c.score, 5))) };
+        return { id: cid, name: c.name, score: ((m.rated === false || isDraft) && c.score == null || legacyUnrated && c.score === 5) ? null : Math.min(10, Math.max(1, finiteOr(c.score, 5))) };
       });
     } else {
       m.criteria = DEFAULT_CRITERIA.map(function (name) {
-        return { id: uid(), name: name, score: m.rated === false ? null : 5 };
+        return { id: uid(), name: name, score: m.rated === false || isDraft ? null : 5 };
       });
     }
 
+    if(!m.rated)addMissingCriteria(m.criteria);
     m.lastRatedAt = finiteOr(m.lastRatedAt, null);
     if (Array.isArray(m.ratingHistory)) {
       m.ratingHistory = m.ratingHistory.filter(function (h) {
@@ -3026,7 +3041,7 @@
     var html=ratingTabs;
     if(winter){
       html+=renderWinterRatingSummary(m,snapView?shownAvg:ratedScore(findManhwa(m.id)||m),!!snapView)+
-        '<section class="mt-paper mt-radar-panel mt-title-criteria"><div><span class="mt-section-eyebrow">'+(snapView?'ИСТОРИЯ ВПЕЧАТЛЕНИЙ':'КРИТЕРИИ')+'</span><h2>Что работает в истории</h2></div>'+radar+emotionRecap+
+        '<section class="mt-paper mt-radar-panel mt-title-criteria'+(editable?' mt-title-criteria-edit':'')+'"><div class="mt-title-criteria-heading">'+(editable?'<span class="mt-criteria-heading-icon">'+winterIcon("snow")+'</span>':'')+'<div><span class="mt-section-eyebrow">'+(snapView?'ИСТОРИЯ ВПЕЧАТЛЕНИЙ':'КРИТЕРИИ')+'</span><h2>Что работает в истории</h2></div></div>'+radar+emotionRecap+
         '<div class="mt-criteria-panel">';
     }else{
       html+='<div class="mt-paper mt-radar-panel"><div class="mt-rating-summary"><span class="mt-rating-summary-caption">'+(snapView?'Из истории впечатлений':'Твой взгляд на эту историю')+'</span></div>'+radar+emotionRecap+'</div>'+viewActions+(hideBars?'':'<div class="mt-paper mt-criteria-panel">');
@@ -3036,22 +3051,24 @@
       html += rerateSnap
         ? '<div class="mt-lock-hint">Прошлая оценка — ' + Math.round(rerateSnap.avg) +
           ' — сохранится в истории после нажатия «Сохранить переоценку». Черновик сохраняется на этом устройстве.</div>'
-        : '<div class="mt-lock-hint">Можно менять — не забудь нажать «Готово» внизу</div>';
+        : '<div class="mt-lock-hint">'+(winter?'Пять основных критериев формируют итоговую оценку.':'Можно менять — не забудь нажать «Готово» внизу')+'</div>';
       m.criteria.forEach(function (c) {
         var unset = c.score === null;
         var color = unset ? "currentColor" : criterionColor(c.score);
-        var removable = m.criteria.length > 1;
+        var primary=DEFAULT_CRITERIA.indexOf(c.name);
+        var removable = canRemoveCriterion(m.criteria,c);
+        var leading=winter?'<span class="mt-criterion-mark">'+winterIcon(primary===-1?'star':['star','book','trophy','progress','snow'][primary])+'</span>':'';
         html +=
-          '<div class="mt-crit-row" data-crit-id="' + c.id + '">' +
+          '<div class="mt-crit-row" data-crit-id="' + attrEsc(c.id) + '">' +
           '<div class="mt-crit-top">' +
-          '<span class="mt-crit-name">' + escapeHtml(c.name) + "</span>" +
+          '<span class="mt-crit-name">' + leading + escapeHtml(c.name) + "</span>" +
           '<div class="mt-crit-right">' +
-          '<span class="mt-crit-score" data-score-label="' + c.id + '" style="color:' + color + '">' +
+          '<span class="mt-crit-score" data-score-label="' + attrEsc(c.id) + '" style="color:' + color + '">' +
           (unset ? "—" : c.score.toFixed(1)) + "</span>" +
-          (removable ? '<button class="mt-icon-btn" data-delete-crit="' + c.id + '" aria-label="Удалить критерий">✕</button>' : "") +
+          (removable ? '<button class="mt-icon-btn" data-delete-crit="' + attrEsc(c.id) + '" aria-label="Удалить критерий: '+attrEsc(c.name)+'">✕</button>' : "") +
           "</div></div>" +
-          '<div class="mt-criterion-track"><input type="range" aria-label="' + escapeHtml(c.name) + '" class="mt-slider" min="1" max="10" step="0.5" value="' + (unset ? 5.5 : c.score) +
-          '" data-slider-crit="' + c.id + '"' + (unset ? ' data-unrated aria-valuetext="Не оценено"' : '') + ' /><span class="mt-criterion-touch" aria-hidden="true"></span></div>' +
+          '<div class="mt-criterion-track"'+(winter?' style="--criterion-fill:'+criterionFill(c.score)+'%"':'')+'><input type="range" aria-label="' + escapeHtml(c.name) + '" class="mt-slider" min="1" max="10" step="0.5" value="' + (unset ? 5.5 : c.score) +
+          '" data-slider-crit="' + attrEsc(c.id) + '"' + (unset ? ' data-unrated aria-valuetext="Не оценено"' : '') + ' /><span class="mt-criterion-touch" aria-hidden="true"></span></div>' +
           "</div>";
       });
     } else if (!hideBars) {
@@ -3265,6 +3282,7 @@
     var reading=Features.readingProgress(m),total=knownChapterCount(m);
     return total?'Глава '+reading.chapter+' из '+total:reading.chapter?'Прочитано до главы '+reading.chapter:'Прогресс чтения пока не отмечен';
   }
+  function criterionFill(score){return score===null?0:(score-1)*100/9;}
   function bindCriterionGesture(slider, surface) {
     var gesture = null;
     function update(clientX) {
@@ -7051,7 +7069,8 @@
         var val = parseFloat(slider.value);
         slider.removeAttribute("data-unrated");
         slider.removeAttribute("aria-valuetext");
-        var label = app.querySelector('[data-score-label="' + critId + '"]');
+        if(winterAppearance())slider.parentElement.style.setProperty("--criterion-fill",criterionFill(val)+"%");
+        var label = app.querySelector('[data-score-label="' + CSS.escape(critId) + '"]');
         if (label) {
           label.textContent = val.toFixed(1);
           label.style.color = criterionColor(val);
@@ -7066,7 +7085,7 @@
         var focused=slider===document.activeElement;
         save();
         render();
-        var replacement=app.querySelector('[data-slider-crit="'+critId+'"]');
+        var replacement=app.querySelector('[data-slider-crit="'+CSS.escape(critId)+'"]');
         if(focused&&replacement)replacement.focus({preventScroll:true});
       });
     });
@@ -7175,6 +7194,8 @@
     if (unlockBtn) unlockBtn.addEventListener("click", function () {
       var id = unlockBtn.getAttribute("data-manhwa-id");
       delete state.ratingView[id];
+      var m=findManhwa(id);
+      if(m&&DEFAULT_CRITERIA.some(function(name){return !m.criteria.some(function(c){return c.name===name;});}))beginRerating(id);
       state.unlockedIds[id] = true;
       render();
     });
@@ -7334,7 +7355,10 @@
       btn.addEventListener("click", function () {
         if (!selected) return;
         var critId = btn.getAttribute("data-delete-crit");
+        var criterion=selected.criteria.find(function(c){return c.id===critId;});
+        if(!canRemoveCriterion(selected.criteria,criterion))return;
         selected.criteria = selected.criteria.filter(function (c) { return c.id !== critId; });
+        if(state.ratingDrafts[selected.id])saveRatingDrafts();
         save();
         render();
       });
@@ -7358,12 +7382,19 @@
     function submitNewCrit() {
       var val = critInput ? critInput.value.trim() : "";
       if (!val || !selected) return;
-      selected.criteria.push({ id: uid(), name: val, score: selected.rated ? 5 : null });
+      if(selected.criteria.some(function(c){return c.name.trim().toLocaleLowerCase("ru")===val.toLocaleLowerCase("ru");})){
+        critInput.setCustomValidity("Такой критерий уже есть.");
+        critInput.reportValidity();
+        return;
+      }
+      selected.criteria.push({ id: uid(), name: val, score: selected.rated&&!state.ratingDrafts[selected.id] ? 5 : null });
       state.addingCriterion = false;
+      if(state.ratingDrafts[selected.id])saveRatingDrafts();
       save();
       render();
     }
     if (confirmAddCrit) confirmAddCrit.addEventListener("click", submitNewCrit);
+    if(critInput)critInput.addEventListener("input",function(){critInput.setCustomValidity("");});
     if (critInput) critInput.addEventListener("keydown", function (e) {
       if (e.key === "Enter") submitNewCrit();
     });

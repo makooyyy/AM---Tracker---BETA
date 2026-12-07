@@ -74,6 +74,24 @@ function addRated(api, score = 8) {
   return m;
 }
 
+test('legacy titles recover missing main criteria without changing their saved rating',async()=>{
+  const h=harness(),a=h.api,m=addRated(a);
+  m.criteria.shift();
+  const oldScore=a.ratedScore(m);
+  a.beginRerating(m.id);
+  const added=a.editableManhwa(m.id).criteria.find(criterion=>criterion.name==='Рисовка');
+  assert.equal(added.score,null);
+  assert.equal(m.criteria.length,4);
+  assert.equal(a.ratedScore(m),oldScore);
+  await a.flush();
+  const reopened=harness(h.saved).api;
+  reopened.state.manhwas=[m];
+  await reopened.loadRatingDrafts();
+  assert.equal(reopened.editableManhwa(m.id).criteria.find(criterion=>criterion.name==='Рисовка').score,null);
+  const unrated=reopened.sanitizeImportedManhwa({...m,rated:false},{});
+  assert.equal(unrated.criteria.find(criterion=>criterion.name==='Рисовка').score,null);
+});
+
 test('rerating stays local as a draft, survives back and reload, and cancels without changing the rating', async () => {
   const h = harness(), a = h.api, m = addRated(a);
   a.beginRerating(m.id);
