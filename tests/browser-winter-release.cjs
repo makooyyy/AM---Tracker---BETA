@@ -363,6 +363,23 @@ async function main() {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
       await page.locator('.mt-winter-masthead [data-winter-tab="profile"]').click();
       assert.equal(await page.locator('.mt-winter-profile-stats > div').count(),4);
+      const profileLinks=page.locator('.mt-profile-decor-links button,.mt-profile-direct button');
+      assert.equal(await profileLinks.count(),6);
+      assert.equal(await profileLinks.locator('.mt-profile-link-icon svg').count(),6);
+      for(const category of ['theme','frame','badge','owned']) {
+        await page.locator('.mt-profile-page [data-profile-shop="'+category+'"]').click();
+        assert.ok(await page.locator('.mt-shop-page').isVisible());
+        assert.equal(await page.evaluate(()=>e2e.state.shopCategory),category==='owned'?'all':category);
+        assert.equal(await page.evaluate(()=>e2e.state.shopAvailability),category==='owned'?'owned':'all');
+        await page.locator('#shop-back').click();
+      }
+      await page.getByRole('button',{name:'Журнал обновлений',exact:true}).click();
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v137.*Зимний профиль и оценка тайтлов/s);
+      await page.locator('#changelog-back-btn').click();
+      await page.getByRole('button',{name:'Достижения',exact:true}).click();
+      assert.ok(await page.locator('.mt-achievement-page').isVisible());
+      await page.locator('[data-tab="profile"]').click();
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
       await page.evaluate(()=>{e2e.state.totalXp=0;e2e.state.winter.coins=0;e2e.render();});
       await page.locator('#shop-open').click();
       await page.locator('.mt-shop-grid').waitFor();
@@ -376,7 +393,9 @@ async function main() {
       assert.equal(await page.evaluate(()=>e2e.state.shopSort),'price-asc');
       await page.goBack();
       await page.locator('#account-settings-open').click();
+      assert.ok(await page.locator('#mt-winter-snow i').count()>0);
       await page.locator('[data-appearance="classic"]').click();
+      assert.equal(await page.locator('#mt-winter-snow').count(),0);
       assert.equal(await page.locator('.mt-winter-masthead').count(),0);
       await page.locator('[data-appearance="winter"]').click();
       await page.goBack();
@@ -386,6 +405,7 @@ async function main() {
       await page.locator('.mt-annual-intro').waitFor();
       await page.locator('.mt-winter-masthead .mt-winter-search').click();
       assert.equal(await page.evaluate(()=>document.activeElement.id),'catalog-search');
+      assert.ok(await page.locator('#mt-winter-snow i').count()>0);
       const catalogFilters=page.locator('#catalog-filter-toggle');
       await catalogFilters.click();
       assert.match(await catalogFilters.evaluate(el=>getComputedStyle(el).backgroundImage),/^radial-gradient.*linear-gradient/);
@@ -408,7 +428,7 @@ async function main() {
       await page.locator('[data-tab="library"]').click();
       await page.locator('.mt-winter-masthead #open-changelog').click();
       await page.locator('[data-notif-tab="changelog"]').click();
-      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v136.*Зимний каталог, библиотека и карточка тайтла/s);
+      assert.match(await page.locator('.mt-changelog-entry').first().innerText(),/v137.*Зимний профиль и оценка тайтлов/s);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       await page.close();
