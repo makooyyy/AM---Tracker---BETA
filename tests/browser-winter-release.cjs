@@ -243,10 +243,28 @@ async function main() {
       assert.equal(await page.locator('.mt-title-criteria-edit [data-delete-crit]').count(),0);
       const criteria=page.locator('.mt-title-criteria-edit [data-slider-crit]');
       assert.deepEqual(await criteria.evaluateAll(items=>items.map(item=>item.getAttribute('aria-label'))),['Рисовка','Сюжет','Персонажи','Темп/Ритм','Атмосфера']);
-      await page.locator('#start-add-crit').click();
+      const addCriterion=page.locator('#start-add-crit');
+      const impression=page.locator('.mt-emotion-panel');
+      const review=page.getByRole('textbox',{name:/Рецензия/});
+      assert.ok(await addCriterion.evaluate(button=>button.compareDocumentPosition(document.querySelector('.mt-emotion-panel')) & Node.DOCUMENT_POSITION_FOLLOWING));
+      assert.ok(await review.isVisible());
+      await review.fill('Тестовая рецензия');
+      for(const button of [continued,addCriterion,page.locator('#finish-rating-review-btn')]) {
+        assert.match(await button.evaluate(el=>getComputedStyle(el).backgroundImage),/^radial-gradient.*linear-gradient/);
+      }
+      await impression.locator('summary').click();
+      const alignment=await impression.evaluate(panel=>{
+        const center=el=>{const box=el.getBoundingClientRect();return (box.left+box.right)/2;};
+        return Math.abs(center(panel)-center(panel.querySelector('.mt-emotion-stars')));
+      });
+      assert.ok(alignment<=1);
+      assert.equal(await impression.getByRole('button').count(),5);
+      assert.ok(await impression.getByRole('button').evaluateAll(stars=>stars.every(star=>star.offsetHeight>=44)));
+      await addCriterion.click();
       await page.locator('#new-crit-input').fill('Перевод');
       await page.locator('#confirm-add-crit').click();
       assert.equal(await criteria.count(),6);
+      assert.equal(await review.inputValue(),'Тестовая рецензия');
       const custom=page.getByRole('button',{name:'Удалить критерий: Перевод'});
       const original=await custom.getAttribute('data-delete-crit');
       const protectedId=await criteria.first().getAttribute('data-slider-crit');
@@ -368,7 +386,9 @@ async function main() {
       await page.locator('.mt-annual-intro').waitFor();
       await page.locator('.mt-winter-masthead .mt-winter-search').click();
       assert.equal(await page.evaluate(()=>document.activeElement.id),'catalog-search');
-      await page.locator('#catalog-filter-toggle').click();
+      const catalogFilters=page.locator('#catalog-filter-toggle');
+      await catalogFilters.click();
+      assert.match(await catalogFilters.evaluate(el=>getComputedStyle(el).backgroundImage),/^radial-gradient.*linear-gradient/);
       assert.ok(await page.locator('#catalog-filter-panel').isVisible());
       await page.locator('[data-catalog-detail="123"]').click();
       assert.ok(await page.locator('#catalog-sheet[open]').isVisible());

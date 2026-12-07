@@ -2976,14 +2976,15 @@
     if (phase === "phase1") {
       var stars = "";
       for (var i = 1; i <= 5; i++) {
-        stars += '<button class="mt-emotion-star" data-emotion-pick="' + i +
-          '" data-manhwa-id="' + m.id + '" aria-label="' + i + ' звёзд">★</button>';
+        stars += '<button type="button" class="mt-emotion-star" data-emotion-pick="' + i +
+          '" data-manhwa-id="' + m.id + '" aria-label="Первое впечатление: ' + i + ' из 5">★</button>';
       }
       emotionPicker = (
         '<details class="mt-emotion-panel mt-rating-review">' +
-        '<summary>Первое впечатление <small>необязательно</small></summary>' +
-        '<div class="mt-emotion-hint">Необязательно: выбери эмоцию. Итоговая оценка ниже считается отдельно по критериям.</div>' +
-        '<div class="mt-emotion-stars">' + stars + "</div>" +
+        '<summary><strong>Первое впечатление</strong> <small>необязательно</small></summary>' +
+        '<div class="mt-emotion-content">' +
+        '<p class="mt-emotion-hint">Выбери от 1 до 5 звёзд. Итоговая оценка считается отдельно по критериям.</p>' +
+        '<div class="mt-emotion-stars" role="group" aria-label="Оценка первого впечатления">' + stars + "</div></div>" +
         "</details>"
       );
     }
@@ -3084,7 +3085,6 @@
 
     if (!hideBars) html += "</div>";
     if(winter)html+="</section>";
-    html += emotionPicker;
     var savedActions="";
 
     if(!editable)savedActions += '<button class="mt-ghost-btn" id="copy-scores-btn" data-manhwa-id="' + m.id +
@@ -3113,7 +3113,7 @@
       }
     }
 
-    return html;
+    return html + emotionPicker;
   }
 
   function renderTagsPanel(m) {
@@ -3423,8 +3423,16 @@
     }
 
     html += (winter?'':awardPanels)+renderRatingSection(m, avg, editable, rerateSnap);
-    if (isNew) html += '<details class="mt-rating-review"'+(m.ratingReview?' open':'')+'><summary>Короткое впечатление <small>необязательно</small></summary><textarea id="rating-review" class="mt-input" aria-label="Короткое впечатление" maxlength="500" rows="2" placeholder="Что запомнилось в этой истории?">'+escapeHtml(m.ratingReview||'')+'</textarea></details>';
-    else if(m.ratingReview)html+='<p class="mt-rating-review-text">'+escapeHtml(m.ratingReview)+'</p>';
+    html += '<section class="mt-rating-review mt-rating-review-field">';
+    if (isNew) {
+      html += '<label for="rating-review"><strong>Рецензия</strong> <small>необязательно</small></label>' +
+        '<textarea id="rating-review" class="mt-input" maxlength="500" rows="3" placeholder="Что запомнилось в этой истории?">' +
+        escapeHtml(m.ratingReview || '') + '</textarea>';
+    } else {
+      html += '<strong>Рецензия</strong><p class="mt-rating-review-text">' +
+        escapeHtml(m.ratingReview || 'Рецензия пока не написана.') + '</p>';
+    }
+    html += '</section>';
 
     if (editable) {
       html+='<div class="mt-rating-save">';
@@ -3438,7 +3446,7 @@
           '" style="flex:1">📝 С рецензией</button>' +
           "</div>" +
           '<div class="mt-ceremony-hint" style="text-align:center;margin-top:8px">' +
-          "За короткое впечатление — больше опыта</div>";
+          "За рецензию начисляется больше опыта</div>";
       } else {
         if(rerateSnap)html+='<label class="mt-rating-confirm"><input id="rating-confirm" type="checkbox" /> Подтверждаю новую оценку по выбранным критериям</label><p id="rating-confirm-error" role="alert"></p>';
         html += '<button class="mt-primary-btn" id="finish-rating-btn" data-manhwa-id="' + m.id +
@@ -7182,9 +7190,8 @@
       var id = finishReviewBtn.getAttribute("data-manhwa-id");
       var m = findManhwa(id);
       if (m && (!m.ratingReview || !m.ratingReview.trim())) {
-        review.closest("details").open=true;
         review.focus();
-        document.getElementById("rating-confirm-error").textContent="Добавь короткое впечатление или сохрани оценку без рецензии.";
+        document.getElementById("rating-confirm-error").textContent="Напиши рецензию или сохрани оценку без неё.";
         return;
       }
       finalizeRating(id, true);
