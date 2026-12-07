@@ -57,6 +57,6 @@ test("changelog numbers are consecutive and the restored summaries cover three u
   assert.ok(winterEntries.length >= 11);
   assert.deepEqual(winterEntries.map(entry => Number(entry.version)),
     Array.from({ length: winterEntries.length }, (_, index) => 123 + winterEntries.length - index));
-  assert.ok(winterEntries.filter(entry => Number(entry.version) <= 135).every(entry => entry.items.length === 3));
+  assert.ok(winterEntries.filter(entry => Number(entry.version) <= 136).every(entry => entry.items.length === 3));
   assert.equal(entries[winterEntries.length].version, "123");
 });
