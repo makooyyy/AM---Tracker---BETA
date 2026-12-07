@@ -1,7 +1,5 @@
 /* AM Journal: composition and identity, on top of the base components. */
 
-.mt-library-rate {width:100%;margin-top:7px;min-height:44px;padding:6px;white-space:normal;line-height:1.25;font-size:12px;}
-.mt-library-list .mt-library-rate {grid-column:2;grid-row:3;justify-self:start;width:auto;margin-top:3px;}
 .mt-library-sort-label {display:block;flex-basis:100%;color:var(--text-muted);font-size:12px;font-weight:650;margin-bottom:4px;}
 @media(min-width:850px){.mt-library-controls:has(>.mt-library-sort-label){row-gap:6px;}}
 .mt-cover-meta {display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin-top:4px;font-size:11px;line-height:1.35;color:var(--text-muted);}

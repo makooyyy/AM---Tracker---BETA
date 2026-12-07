@@ -1834,12 +1834,6 @@ html.mt-winter-site .mt-catalog-page :is(.mt-catalog-search,.mt-catalog-sort-lab
 html.mt-winter-site .mt-chapter-sheet .mt-score-picker-heading output {font-family:var(--w-type);}
 html.mt-winter-site [data-view="updates"] .mt-detail-title {position:static;width:auto;height:auto;clip:auto;margin:0;}
 html.mt-winter-site .mt-profile-page .mt-hero-nick {font-family:var(--w-type);}
-.mt-detail-body:has([data-detail-section="journal"][aria-pressed="true"]) .mt-winter-title-hero {
-  grid-template-columns:52px minmax(0,1fr);padding:9px 12px;border-radius:15px;
-}
-.mt-detail-body:has([data-detail-section="journal"][aria-pressed="true"]) .mt-winter-title-copy {gap:4px;}
-.mt-detail-body:has([data-detail-section="journal"][aria-pressed="true"]) .mt-winter-title-copy h1 {font-size:clamp(15px,4vw,20px);}
-.mt-detail-body:has([data-detail-section="journal"][aria-pressed="true"]) .mt-winter-title-score strong {font-size:20px;}
 [data-title-view="journal"] .mt-title-hero-actions {display:none;}
 html.mt-winter-site .mt-settings-page .mt-setting-toggle input {
   appearance:none;position:relative;flex:0 0 42px;width:42px;height:24px;
@@ -1885,7 +1879,6 @@ html.mt-winter-site .mt-shell[data-view="library"]>.mt-list>.mt-library-controls
 .mt-title-reading-panel details {margin:8px 0;}
 .mt-title-reading-panel summary {min-height:38px;display:list-item;padding:8px 0;cursor:pointer;}
 .mt-title-actions-menu button {margin-right:5px;min-height:44px;padding:6px 9px;}
-html.mt-winter-site [data-title-view="journal"] :is(.mt-detail-status,.mt-title-reading-panel,.mt-detail-nav[aria-label="Разделы тайтла"]) {display:none;}
 html.mt-winter-site [data-title-view="journal"] .mt-detail-title {position:static;width:auto;height:auto;clip:auto;margin:0;}
 .mt-journal-quick-filter {display:flex;align-items:center;gap:8px;padding:10px 0;font-size:12px;}
 .mt-journal-quick-filter input {width:19px;height:19px;accent-color:#b6def2;}
@@ -2245,3 +2238,144 @@ html.mt-winter-site [data-view="library"] .mt-grid:not(.mt-library-list) .mt-cov
 }
 html.mt-large-text.mt-winter-site [data-view="library"] .mt-grid:not(.mt-library-list) .mt-grid-card .mt-cover-title {font-size:14px;}
 html.mt-large-text .mt-library-status-strip .mt-filter-chip {font-size:13px;}
+
+/* Winter title card, shared by the rating and reading diary. */
+html.mt-winter-site .mt-shell[data-view="title"] {--title-surface:#101f30;--title-stroke:#6c96b351;}
+html.mt-winter-site .mt-title-back-row {padding-top:8px;padding-bottom:8px;}
+html.mt-winter-site .mt-title-back-row #back-btn {
+  display:inline-flex;align-items:center;gap:7px;min-height:44px;width:auto;
+  padding:0 6px;border:0;background:transparent;color:#bfd6e8;font-size:13px;
+}
+.mt-detail-body.mt-title-card-v2 {gap:10px;padding-bottom:calc(94px + env(safe-area-inset-bottom));}
+.mt-title-card-v2 .mt-title-card-hero {
+  isolation:isolate;position:relative;display:grid;grid-template-columns:1fr;justify-items:center;gap:7px;
+  padding:33px 12px 13px;margin:0;border-radius:20px;
+  background:radial-gradient(ellipse at 63% 0%,#436b855e,transparent 58%),linear-gradient(145deg,#1d374d,#0c1928 80%);
+}
+.mt-title-card-hero:has(.mt-title-actions-menu[open]) {z-index:6;}
+.mt-title-card-hero::before {
+  content:"";position:absolute;inset:9px 36% auto 36%;height:8px;pointer-events:none;
+  background:radial-gradient(circle,#ffe6ab 0 1px,transparent 2.5px) 0 center/24px 8px repeat-x;opacity:.65;
+}
+.mt-title-card-hero>.mt-section-eyebrow {position:absolute;top:11px;left:13px;font-size:10px;}
+.mt-title-card-cover {
+  position:relative;isolation:isolate;width:clamp(100px,34vw,145px);aspect-ratio:2/3;overflow:hidden;
+  border:1px solid #94b5cd82;border-radius:13px;background:#102338;box-shadow:0 7px 22px #090f2166;
+}
+.mt-title-card-cover>img {display:block;width:100%;height:100%;object-fit:cover;}
+.mt-title-card-cover>.mt-cover-art {position:absolute;inset:0;}
+.mt-title-card-cover>span:not(.mt-cover-art) {
+  position:absolute;z-index:2;inset:auto 0 0;padding:24px 8px 11px;background:linear-gradient(transparent,#071321df 65%);
+  text-align:center;color:#fff;font-weight:800;font-size:15px;line-height:1.15;overflow-wrap:anywhere;
+}
+.mt-title-card-hero .mt-winter-title-copy {justify-items:center;width:100%;text-align:center;}
+.mt-title-card-hero .mt-winter-title-copy p {overflow-wrap:anywhere;}
+.mt-title-card-hero .mt-winter-title-copy h1 {font-size:clamp(21px,6.6vw,32px);line-height:1.16;}
+.mt-title-card-hero .mt-title-design-meta {justify-content:center;align-items:center;flex-wrap:wrap;}
+.mt-title-card-hero :is(.mt-status-badge,.mt-type-badge) {min-height:31px;max-width:100%;margin:0;padding:3px 8px;font-size:11px;}
+.mt-title-card-actions {position:absolute;z-index:3;top:33px;right:9px;display:flex;gap:4px;}
+.mt-title-card-v2 svg:not(.mt-radar-panel>svg) {flex-shrink:0;}
+html.mt-winter-site .mt-title-card-actions>button,.mt-title-card-actions .mt-title-actions-menu>summary {
+  box-sizing:border-box;display:grid;place-items:center;min-height:44px;width:44px;margin:0;padding:0;
+  border:1px solid #83a6bf6c;border-radius:11px;background:#101e2de8;color:#dcf0fd;cursor:pointer;
+}
+.mt-title-card-actions svg {width:17px;height:17px;}
+.mt-title-card-actions [data-title-favorite][aria-pressed=true] svg {fill:#e8c98a;color:#e8c98a;}
+.mt-title-card-actions .mt-title-actions-menu {position:relative;}
+.mt-title-card-actions .mt-title-actions-menu summary::after {display:none;}
+.mt-title-actions-menu summary::-webkit-details-marker {display:none;}
+.mt-title-card-actions .mt-title-actions-menu>div {
+  position:absolute;top:calc(100% + 6px);right:0;display:grid;gap:5px;width:min(210px,calc(100vw - 42px));
+  padding:7px;border:1px solid #779bb78c;border-radius:12px;background:#15273b;box-shadow:0 10px 24px #0814218c;
+}
+.mt-title-card-actions .mt-title-actions-menu button {margin:0;text-align:start;}
+html.mt-winter-site [data-title-view] .mt-title-v2-tabs {
+  display:flex;margin:0;
+}
+.mt-title-v2-tabs button {display:flex;justify-content:center;align-items:center;gap:6px;}
+.mt-title-v2-tabs svg {width:16px;height:16px;}
+html.mt-winter-site .mt-title-card-v2 [data-detail-panel] {gap:10px;}
+.mt-title-rating-summary {
+  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:12px;padding:13px;
+  border:1px solid #b9a26872;border-radius:19px;background:linear-gradient(132deg,#302e28,#1c2838);
+}
+.mt-title-rating-summary>div {display:grid;justify-items:start;gap:1px;color:#c0d5e4;font-size:11px;}
+.mt-title-rating-summary .mt-title-score-external {justify-items:end;text-align:end;padding-left:9px;border-left:1px solid #82a2bd4d;}
+.mt-title-score-local strong {font:800 clamp(16px,7vw,34px)/1.12 Manrope,sans-serif;color:#f5e2b4;overflow-wrap:anywhere;}
+.mt-title-score-external strong {font:800 21px/1.2 Manrope,sans-serif;color:#d9eef9;}
+.mt-title-stars {position:relative;width:max-content;color:#8693a1;font-size:13px;letter-spacing:1px;}
+.mt-title-stars span {position:absolute;inset:0 auto 0 0;width:var(--score-fill);overflow:hidden;white-space:nowrap;color:#e8c98a;}
+html.mt-winter-site .mt-title-card-v2 .mt-title-criteria {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px;text-align:start;}
+.mt-title-criteria h2,.mt-title-reading-panel h2,.mt-title-description h2 {margin:2px 0;font:800 17px/1.28 Manrope,sans-serif;}
+.mt-title-criteria>svg {width:min(100%,360px);height:auto;max-height:246px;}
+.mt-title-card-v2 .mt-title-criteria .mt-criteria-panel {padding:2px 0 0;margin:0;}
+.mt-title-criteria .mt-bar-row {display:grid;grid-template-columns:minmax(68px,.75fr) 31px minmax(0,1.7fr);gap:6px;min-height:20px;align-items:center;}
+.mt-title-criteria .mt-bar-name {width:auto;overflow-wrap:anywhere;font-size:11px;}
+.mt-title-criteria .mt-bar-value {grid-column:2;grid-row:1;text-align:right;font-size:11px;color:#ebd5a5!important;}
+.mt-title-criteria .mt-bar-track {grid-column:3;grid-row:1;height:5px;background:#263f54;}
+.mt-title-criteria .mt-bar-fill {background:linear-gradient(90deg,#78bfde,#e8c98a)!important;}
+.mt-title-rating-actions summary {cursor:pointer;min-height:44px;padding:10px;font-size:13px;color:#d3e8f6;}
+.mt-title-rating-actions>button {margin-top:5px;}
+.mt-title-reading-panel header,.mt-title-reading-panel footer {display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.mt-title-card-v2 .mt-title-reading-panel footer small {font-size:11px;color:#bacfe0;}
+.mt-title-card-v2 .mt-title-reading-panel footer button {display:flex;align-items:center;gap:4px;min-height:44px;font-size:12px;padding:4px 8px;}
+.mt-title-card-v2 .mt-title-reading-panel progress {width:100%;height:7px;accent-color:#83c8eb;}
+.mt-title-card-v2 .mt-title-continue {display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding-inline:8px;}
+.mt-title-card-v2 :is(.mt-title-reading-panel footer button,.mt-title-continue,.mt-title-quick-links) svg {width:16px;height:16px;}
+.mt-title-quick-links {display:grid;gap:6px;}
+.mt-title-card-v2 .mt-title-quick-links button {
+  display:grid;grid-template-columns:18px minmax(0,1fr) 16px;align-items:center;gap:8px;text-align:start;
+  width:100%;min-height:49px;padding:7px 10px;border-radius:12px;
+}
+.mt-title-quick-links :is(b,small) {display:block;}
+.mt-title-quick-links small,.mt-title-description p {color:#b7cde0;font-size:11px;}
+.mt-title-description p {white-space:pre-wrap;overflow-wrap:anywhere;}
+.mt-title-diary-v2 {display:grid;gap:10px;}
+.mt-title-diary-v2 .mt-title-diary-intro {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;padding:11px 12px;
+  border:1px solid var(--title-stroke);border-radius:17px;background:var(--title-surface);
+}
+.mt-title-diary-intro h2 {font-size:17px;margin:2px 0;}
+.mt-title-diary-intro p {font-size:11px;margin:0;color:#b8cce0;}
+.mt-title-diary-trend {display:flex;align-items:center;gap:5px;color:#addaca;font-weight:800;font-size:12px;}
+.mt-title-diary-trend svg,.mt-title-recent-row svg {width:13px;height:13px;}
+.mt-title-diary-intro #journal-quick {grid-column:1/-1;margin:0;min-height:44px;font-size:13px;}
+.mt-title-diary-v2 .mt-run-selector {margin:0;}
+.mt-title-diary-v2 .mt-chapter-chart {display:flex;flex-direction:column;margin:0;padding:12px;}
+.mt-title-diary-v2 .mt-chapter-chart h3 {font:800 17px/1.25 Manrope,sans-serif;}
+.mt-title-diary-v2 .mt-chart-scroll {order:1;}
+.mt-title-diary-v2 .mt-chart-selection {order:2;}
+.mt-title-diary-v2 .mt-chart-selection:empty {display:none;}
+.mt-title-diary-v2 .mt-title-chart-settings .mt-chart-range {margin-bottom:4px;}
+.mt-title-diary-v2 .mt-chart-range,.mt-title-diary-v2 .mt-chart-summary,.mt-title-diary-v2 .mt-chapter-chart>details {order:3;}
+.mt-title-diary-v2 .mt-chart-summary,.mt-title-diary-v2 .mt-chapter-chart p {margin:4px 0;}
+.mt-title-recent-chapters>header {display:flex;justify-content:space-between;align-items:center;gap:5px;}
+.mt-title-card-v2 #journal-all-records {display:flex;align-items:center;gap:4px;padding:4px 8px;font-size:12px;min-height:44px;}
+.mt-title-card-v2 #journal-all-records svg {width:13px;height:13px;}
+.mt-title-recent-chapters h3 {margin:3px 0 8px;font-size:16px;}
+html.mt-winter-site .mt-title-card-v2 .mt-title-recent-row {
+  display:grid;grid-template-columns:minmax(30px,auto) minmax(0,1fr) auto;align-items:center;gap:8px;
+  width:100%;min-height:47px;margin:0 0 5px;padding:5px 8px;border-radius:11px;text-align:left;
+}
+.mt-title-chapter-number {padding:5px;border:1px solid #b8a47566;border-radius:7px;background:#dbc99414;text-align:center;color:#efdbad;font-size:11px;}
+.mt-title-recent-row :is(b,small) {display:block;overflow-wrap:anywhere;}
+.mt-title-recent-row b {font-size:12px;}
+.mt-title-recent-row small {color:#afc6db;font-size:11px;}
+.mt-title-recent-row strong {display:flex;align-items:center;gap:4px;color:#e8d2a0;font-size:12px;}
+.mt-title-diary-links {
+  display:grid;gap:4px;padding:7px;border:1px solid var(--title-stroke);border-radius:16px;background:var(--title-surface);
+}
+.mt-title-diary-links button {margin:0;text-align:start;}
+html.mt-winter-site .mt-title-card-v2 .mt-rating-save {bottom:calc(65px + env(safe-area-inset-bottom));}
+@media(min-width:850px) {
+  .mt-detail-body.mt-title-card-v2 {padding-bottom:32px;}
+  .mt-title-card-v2 .mt-title-card-hero {grid-template-columns:145px minmax(0,1fr) 94px;padding:32px 16px 16px;align-items:center;}
+  .mt-title-card-hero .mt-winter-title-copy {justify-items:start;text-align:start;}
+  .mt-title-card-hero .mt-title-design-meta {justify-content:flex-start;}
+  .mt-title-card-actions {position:relative;top:auto;right:auto;align-self:start;}
+  html.mt-winter-site .mt-title-card-v2 .mt-rating-save {bottom:0;}
+}
+@media(max-width:350px) {
+  .mt-title-card-actions {gap:2px;right:6px;}
+  html.mt-winter-site .mt-title-card-actions>button,.mt-title-card-actions .mt-title-actions-menu>summary {width:39px;}
+}
