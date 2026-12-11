@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist-beta');
 const applicationFiles = [
   'app.js', 'changelog.js', 'features.js', 'launch.js', 'sync.js',
-  'cover-art.css', 'design.css', 'halloween.css', 'launch.css',
+  'cover-art.css', 'design.css', 'graphite.css', 'halloween.css', 'launch.css',
   'redesign.css', 'styles.css', 'winter.css', 'index.html', 'manifest.json',
   'service-worker.js'
 ];
